@@ -9,6 +9,7 @@
   data-nyvc-reg
   data-endpoint="{{ s.script_url | strip | escape }}"
   data-thank-you="{{ thank_you | escape }}"
+  data-tab="{{ s.sheet_tab | default: 'main' | escape }}"
   data-design-mode="{{ request.design_mode }}">
   <div class="nyvc-reg-backdrop" data-nyvc-close></div>
   <div class="nyvc-reg-dialog" role="dialog" aria-modal="true" aria-labelledby="nyvc-reg-title-{{ section.id }}" tabindex="-1">
@@ -141,6 +142,7 @@
     { "type": "paragraph", "content": "Popup that opens from any button linking to #nyvc-form (the Register buttons on this page). It is hidden until opened." },
     { "type": "text", "id": "script_url", "label": "Registration script URL", "info": "The Google Apps Script web app URL (https://script.google.com/macros/s/…/exec)." },
     { "type": "url", "id": "thank_you_url", "label": "Thank-you page", "info": "Blank uses /pages/nyvc-thank-you." },
+    { "type": "select", "id": "sheet_tab", "label": "Sheet tab", "options": [{ "value": "main", "label": "NYVC" }, { "value": "open", "label": "NYVC Open Category" }], "default": "main", "info": "Which tab of the registrations sheet this page's registrations go to. The \"already registered\" check looks only in this tab." },
     { "type": "textarea", "id": "schools", "label": "Schools (one per line)", "default": "The Cathedral & John Connon School" },
     { "type": "text", "id": "standards", "label": "Standards (comma separated)", "default": "Standard 3, Standard 4, Standard 5, Standard 6, Standard 7, Standard 8" },
     { "type": "header", "content": "Text" },

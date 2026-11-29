@@ -2,6 +2,8 @@
  * neOwn Young Voices Championship (NYVC) registration backend.
  *
  * Runs as a Google Apps Script web app bound to the registrations Google Sheet.
+ * Two registration tabs, same columns: "NYVC" (main page) and "NYVC Open Category" (open category page).
+ * The form's "Sheet tab" setting decides which one a registration goes to; orders are made from both.
  *  - send_otp: sends a 6-digit OTP to the parent's phone through MSG91.
  *  - resend_otp: asks MSG91 to resend it.
  *  - register: verifies the OTP with MSG91 and, only if it is correct, appends the
@@ -17,7 +19,8 @@
  *  2. Project Settings → Script Properties → add:
  *       MSG91_AUTHKEY      your MSG91 auth key
  *       MSG91_TEMPLATE_ID  your DLT-approved MSG91 OTP template ID
- *     Optional: SHEET_NAME (default "Sheet1"), OTP_EXPIRY_MINUTES (default 10),
+ *     Optional: SHEET_NAME (main tab; default "NYVC", falls back to "Sheet1"),
+ *       OPEN_SHEET_NAME (default "NYVC Open Category"), OTP_EXPIRY_MINUTES (default 10),
  *       VIDEO_FOLDER_ID (Drive folder for videos; default: a "NYVC Videos" folder it makes),
  *       MAX_VIDEO_MB (default 500),
  *       ORDER_API_URL (neOwn order API; dev or prod URL. Blank = orders are not sent).
@@ -40,7 +43,7 @@ var COLUMNS = [
 /** Run once from the editor (select "setup" → Run): approves Drive access and makes the
  *  "Video Deadlines" and "Video Submissions" tabs and the "NYVC Videos" Drive folder. */
 function setup() {
-  regMap_(sheet_());
+  allSheets_().forEach(function (s) { regMap_(s); });
   deadlines_();
   submissionsSheet_();
   console.log('Videos folder: ' + rootFolder_().getUrl());
@@ -83,7 +86,7 @@ function sendOtp_(body) {
 
   // Don't spend an OTP on someone who is already registered.
   var childName = clean_(body.child_name, 80);
-  if (childName && findExisting_(sheet_(), { phone: mobile, childName: childName })) return alreadyRegistered_(childName);
+  if (childName && findExisting_(sheet_(body.tab), { phone: mobile, childName: childName })) return alreadyRegistered_(childName);
   return sendOtpTo_(mobile);
 }
 
@@ -163,7 +166,7 @@ function register_(body) {
   var lock = LockService.getScriptLock();
   lock.waitLock(20000);
   try {
-    var sheet = sheet_();
+    var sheet = sheet_(body.tab);
     if (data.id && findById_(sheet, data.id)) return { ok: true, id: data.id }; // same browser retrying a save that worked
     if (findExisting_(sheet, data)) return alreadyRegistered_(data.childName);
 
@@ -181,7 +184,7 @@ function register_(body) {
   } finally {
     lock.releaseLock();
   }
-  sendNewOrder_(rowNo); // create the neOwn order now; the 10-minute timer retries if this fails
+  sendNewOrder_(rowNo, body.tab); // create the neOwn order now; the 10-minute timer retries if this fails
   return { ok: true, id: id };
 }
 
@@ -432,9 +435,8 @@ function uploadFinish_(body) {
 /* ---------- Video upload helpers ---------- */
 
 function registrationsByPhone_(mobile) {
-  var sheet = sheet_();
   var seen = {}, out = [];
-  regRows_(sheet, regMap_(sheet)).forEach(function (r) {
+  allSheets_().forEach(function (sheet) { regRows_(sheet, regMap_(sheet)).forEach(function (r) {
     if (String(r['Phone']).replace(/\D/g, '').slice(-10) !== mobile) return;
     var id = String(r['Registration ID'] || '');
     var key = normName_(r['Child Name']);
@@ -442,7 +444,7 @@ function registrationsByPhone_(mobile) {
     seen[key] = true;
     out.push({ id: id, childName: String(r['Child Name']), school: String(r['School']), standard: String(r['Standard']),
       division: String(r['Division / Section']), phone: mobile });
-  });
+  }); }); // same child in both tabs: listed once (main tab first)
   return out;
 }
 
@@ -638,10 +640,12 @@ function syncOrders_(max) {
   if (!runLock.tryLock(1000)) return { ok: false, message: 'Busy; try again in a minute.' };
   var started = Date.now(), sent = 0, failed = 0, checked = 0, waiting = 0;
   try {
-    var sheet = sheet_();
+    var stale = Date.now() - 10 * 60 * 1000;
+    var sheets = allSheets_();
+    for (var t = 0; t < sheets.length && sent + failed < max; t++) {
+    var sheet = sheets[t];
     var map = regMap_(sheet);
     var rows = regRows_(sheet, map);
-    var stale = Date.now() - 10 * 60 * 1000;
     for (var i = 0; i < rows.length && sent + failed < max; i++) {
       if (Date.now() - started > 5 * 60 * 1000) break; // stay inside Apps Script's 6-minute limit
       var r = rows[i];
@@ -670,6 +674,7 @@ function syncOrders_(max) {
       var res = sendOrder_(api, sheet, map, r, gender, env === api.env ? attempts : 0);
       if (res === 'Sent') sent++; else if (res === 'Failed') failed++; else checked++;
     }
+    } // next tab
     return { ok: true, env: api.env, sent: sent, failed: failed, check: checked, waiting_for_gender: waiting };
   } finally {
     runLock.releaseLock();
@@ -745,14 +750,14 @@ function dobIso_(v) {
 }
 
 /** Called right after a registration is saved: sends it at once (any failure is retried by the timer). */
-function sendNewOrder_(rowNo) {
+function sendNewOrder_(rowNo, tab) {
   try {
     var api = orderApi_();
     if (!api) return;
     var lock = LockService.getDocumentLock();
     if (!lock.tryLock(3000)) return; // a sync run is busy; the timer will pick it up
     try {
-      var sheet = sheet_();
+      var sheet = sheet_(tab);
       var map = regMap_(sheet);
       var r = rowObj_(sheet.getRange(rowNo, 1, 1, map.__width).getValues()[0], map);
       r.__row = rowNo;
@@ -817,10 +822,23 @@ function regMap_(sheet) { return headerMap_(sheet, COLUMNS); }
 
 /* ---------- Helpers ---------- */
 
-function sheet_() {
-  var name = PropertiesService.getScriptProperties().getProperty('SHEET_NAME') || 'Sheet1';
+var MAIN_TAB = 'NYVC';
+var OPEN_TAB = 'NYVC Open Category';
+
+/** Registration tab: sheet_() or sheet_('main') = the NYVC tab, sheet_('open') = the Open Category tab.
+ *  The main tab is found as SHEET_NAME, then "NYVC", then "Sheet1", so renaming Sheet1 to NYVC never breaks it. */
+function sheet_(tab) {
+  var p = PropertiesService.getScriptProperties();
   var ss = SpreadsheetApp.getActiveSpreadsheet();
-  var sheet = ss.getSheetByName(name) || ss.insertSheet(name);
+  var sheet = null;
+  if (String(tab || '') === 'open') {
+    var openName = p.getProperty('OPEN_SHEET_NAME') || OPEN_TAB;
+    sheet = ss.getSheetByName(openName) || ss.insertSheet(openName);
+  } else {
+    var names = [p.getProperty('SHEET_NAME'), MAIN_TAB, 'Sheet1'];
+    for (var i = 0; i < names.length && !sheet; i++) if (names[i]) sheet = ss.getSheetByName(names[i]);
+    if (!sheet) sheet = ss.insertSheet(p.getProperty('SHEET_NAME') || MAIN_TAB);
+  }
   if (sheet.getLastRow() === 0) {
     sheet.appendRow(COLUMNS);
     sheet.setFrozenRows(1);
@@ -830,6 +848,8 @@ function sheet_() {
   }
   return sheet;
 }
+
+function allSheets_() { return [sheet_('main'), sheet_('open')]; }
 
 function props_() {
   var p = PropertiesService.getScriptProperties();

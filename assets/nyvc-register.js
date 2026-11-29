@@ -8,6 +8,7 @@
 
   var endpoint = (root.getAttribute('data-endpoint') || '').trim();
   var thankYou = root.getAttribute('data-thank-you') || '/pages/nyvc-thank-you';
+  var tab = root.getAttribute('data-tab') === 'open' ? 'open' : 'main';
   var dialog = root.querySelector('.nyvc-reg-dialog');
   var form = root.querySelector('.nyvc-reg-form');
   var otpForm = root.querySelector('.nyvc-reg-otp');
@@ -280,6 +281,7 @@
   }
   /* text/plain keeps this a "simple" request, so Apps Script needs no CORS preflight. */
   function call(payload) {
+    payload.tab = tab; // which sheet tab: the main NYVC tab or the Open Category tab
     var ctrl = window.AbortController ? new AbortController() : null;
     var t = ctrl ? setTimeout(function () { ctrl.abort(); }, 30000) : null;
     return fetch(endpoint, {
