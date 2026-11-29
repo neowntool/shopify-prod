@@ -231,23 +231,7 @@
         "heading": "Upcoming Free Sessions"
       }
     },
-    "custom_liquid_hrHMNe": {
-      "type": "custom-liquid",
-      "name": "Custom liquid",
-      "settings": {
-        "custom_liquid": "<div class=\"iframe-wrapper\">\n<iframe\nclass=\"responsive-iframe\"  src=\"https://luma.com/embed/event/evt-PJYReNYLgnW1HEX/simple\"\n  width=\"375\"\n  height=\"500\"\n  frameborder=\"0\"\n  style=\"border: 1px solid #bfcbda88; border-radius: 4px;\"\n  allow=\"fullscreen; payment\"\n  aria-hidden=\"false\"\n  tabindex=\"0\"\n></iframe>\n</div>\n\n<style>\n  .iframe-wrapper {\n    display: flex;\n    justify-content: center; /* centers iframe horizontally */\n    width: 100%;\n  }\n\n  .responsive-iframe {\n    width: 100%;        /* take full width of wrapper */\n    max-width: 375px;   /* mobile default */\n  }\n\n  @media (min-width: 768px) and (max-width: 1024px) {\n    .responsive-iframe {\n      max-width: 768px; /* iPad/tablet */\n    }\n  }\n\n  @media (min-width: 1025px) {\n    .responsive-iframe {\n      max-width: 1024px; /* Desktop */\n    }\n  }\n</style>",
-        "custom_class": ""
-      }
-    },
-    "custom_liquid_c44qUP": {
-      "type": "custom-liquid",
-      "name": "Custom liquid",
-      "settings": {
-        "custom_liquid": "<div class=\"iframe-wrapper\">\n<iframe\nclass=\"responsive-iframe\"  src=\"https://luma.com/embed/event/evt-FscyQTjk9nFHMB2/simple\"\n  width=\"375\"\n  height=\"500\"\n  frameborder=\"0\"\n  style=\"border: 1px solid #bfcbda88; border-radius: 4px;\"\n  allow=\"fullscreen; payment\"\n  aria-hidden=\"false\"\n  tabindex=\"0\"\n></iframe>\n</div>\n\n<style>\n  .iframe-wrapper {\n    display: flex;\n    justify-content: center; /* centers iframe horizontally */\n    width: 100%;\n  }\n\n  .responsive-iframe {\n    width: 100%;        /* take full width of wrapper */\n    max-width: 375px;   /* mobile default */\n  }\n\n  @media (min-width: 768px) and (max-width: 1024px) {\n    .responsive-iframe {\n      max-width: 768px; /* iPad/tablet */\n    }\n  }\n\n  @media (min-width: 1025px) {\n    .responsive-iframe {\n      max-width: 1024px; /* Desktop */\n    }\n  }\n</style>",
-        "custom_class": ""
-      }
-    },
-    "custom_liquid_FJ4Nbk": {
+    "custom_liquid_MRDViA": {
       "type": "custom-liquid",
       "name": "Custom liquid",
       "settings": {
@@ -255,11 +239,67 @@
         "custom_class": ""
       }
     },
-    "custom_liquid_NfWdUm": {
+    "custom_liquid_Q8NPDA": {
       "type": "custom-liquid",
       "name": "Custom liquid",
       "settings": {
         "custom_liquid": "<div class=\"iframe-wrapper\">\n<iframe\nclass=\"responsive-iframe\"  src=\"https://luma.com/embed/event/evt-BAXNKakvtQhggKa/simple\"\n  width=\"375\"\n  height=\"500\"\n  frameborder=\"0\"\n  style=\"border: 1px solid #bfcbda88; border-radius: 4px;\"\n  allow=\"fullscreen; payment\"\n  aria-hidden=\"false\"\n  tabindex=\"0\"\n></iframe>\n</div>\n\n<style>\n  .iframe-wrapper {\n    display: flex;\n    justify-content: center; /* centers iframe horizontally */\n    width: 100%;\n  }\n\n  .responsive-iframe {\n    width: 100%;        /* take full width of wrapper */\n    max-width: 375px;   /* mobile default */\n  }\n\n  @media (min-width: 768px) and (max-width: 1024px) {\n    .responsive-iframe {\n      max-width: 768px; /* iPad/tablet */\n    }\n  }\n\n  @media (min-width: 1025px) {\n    .responsive-iframe {\n      max-width: 1024px; /* Desktop */\n    }\n  }\n</style>",
+        "custom_class": ""
+      }
+    },
+    "custom_liquid_hrHMNe": {
+      "type": "custom-liquid",
+      "name": "Custom liquid",
+      "settings": {
+        "custom_liquid": "<div class=\"iframe-wrapper\">\n<iframe\nclass=\"responsive-iframe\"  src=\"https://luma.com/embed/event/evt-20MdjHjRRylfzuU/simple\"\n  width=\"375\"\n  height=\"500\"\n  frameborder=\"0\"\n  style=\"border: 1px solid #bfcbda88; border-radius: 4px;\"\n  allow=\"fullscreen; payment\"\n  aria-hidden=\"false\"\n  tabindex=\"0\"\n></iframe>\n</div>\n\n<style>\n  .iframe-wrapper {\n    display: flex;\n    justify-content: center; /* centers iframe horizontally */\n    width: 100%;\n  }\n\n  .responsive-iframe {\n    width: 100%;        /* take full width of wrapper */\n    max-width: 375px;   /* mobile default */\n  }\n\n  @media (min-width: 768px) and (max-width: 1024px) {\n    .responsive-iframe {\n      max-width: 768px; /* iPad/tablet */\n    }\n  }\n\n  @media (min-width: 1025px) {\n    .responsive-iframe {\n      max-width: 1024px; /* Desktop */\n    }\n  }\n</style>",
+        "custom_class": ""
+      }
+    },
+    "custom_liquid_c44qUP": {
+      "type": "custom-liquid",
+      "name": "Custom liquid",
+      "settings": {
+        "custom_liquid": "<div class=\"iframe-wrapper\">\n<iframe\nclass=\"responsive-iframe\"  src=\"https://luma.com/embed/event/evt-ucGgWnIH86rHm97/simple\"\n  width=\"375\"\n  height=\"500\"\n  frameborder=\"0\"\n  style=\"border: 1px solid #bfcbda88; border-radius: 4px;\"\n  allow=\"fullscreen; payment\"\n  aria-hidden=\"false\"\n  tabindex=\"0\"\n></iframe>\n</div>\n\n<style>\n  .iframe-wrapper {\n    display: flex;\n    justify-content: center; /* centers iframe horizontally */\n    width: 100%;\n  }\n\n  .responsive-iframe {\n    width: 100%;        /* take full width of wrapper */\n    max-width: 375px;   /* mobile default */\n  }\n\n  @media (min-width: 768px) and (max-width: 1024px) {\n    .responsive-iframe {\n      max-width: 768px; /* iPad/tablet */\n    }\n  }\n\n  @media (min-width: 1025px) {\n    .responsive-iframe {\n      max-width: 1024px; /* Desktop */\n    }\n  }\n</style>",
+        "custom_class": ""
+      }
+    },
+    "custom_liquid_FJ4Nbk": {
+      "type": "custom-liquid",
+      "name": "Custom liquid",
+      "settings": {
+        "custom_liquid": "<div class=\"iframe-wrapper\">\n<iframe\nclass=\"responsive-iframe\"  src=\"https://luma.com/embed/event/evt-RXPtyIxEqkPdMEg/simple\"\n  width=\"375\"\n  height=\"500\"\n  frameborder=\"0\"\n  style=\"border: 1px solid #bfcbda88; border-radius: 4px;\"\n  allow=\"fullscreen; payment\"\n  aria-hidden=\"false\"\n  tabindex=\"0\"\n></iframe>\n</div>\n\n<style>\n  .iframe-wrapper {\n    display: flex;\n    justify-content: center; /* centers iframe horizontally */\n    width: 100%;\n  }\n\n  .responsive-iframe {\n    width: 100%;        /* take full width of wrapper */\n    max-width: 375px;   /* mobile default */\n  }\n\n  @media (min-width: 768px) and (max-width: 1024px) {\n    .responsive-iframe {\n      max-width: 768px; /* iPad/tablet */\n    }\n  }\n\n  @media (min-width: 1025px) {\n    .responsive-iframe {\n      max-width: 1024px; /* Desktop */\n    }\n  }\n</style>",
+        "custom_class": ""
+      }
+    },
+    "custom_liquid_NfWdUm": {
+      "type": "custom-liquid",
+      "name": "Custom liquid",
+      "settings": {
+        "custom_liquid": "<div class=\"iframe-wrapper\">\n<iframe\nclass=\"responsive-iframe\"  src=\"https://luma.com/embed/event/evt-d3kUSnPAkR0boWy/simple\"\n  width=\"375\"\n  height=\"500\"\n  frameborder=\"0\"\n  style=\"border: 1px solid #bfcbda88; border-radius: 4px;\"\n  allow=\"fullscreen; payment\"\n  aria-hidden=\"false\"\n  tabindex=\"0\"\n></iframe>\n</div>\n\n<style>\n  .iframe-wrapper {\n    display: flex;\n    justify-content: center; /* centers iframe horizontally */\n    width: 100%;\n  }\n\n  .responsive-iframe {\n    width: 100%;        /* take full width of wrapper */\n    max-width: 375px;   /* mobile default */\n  }\n\n  @media (min-width: 768px) and (max-width: 1024px) {\n    .responsive-iframe {\n      max-width: 768px; /* iPad/tablet */\n    }\n  }\n\n  @media (min-width: 1025px) {\n    .responsive-iframe {\n      max-width: 1024px; /* Desktop */\n    }\n  }\n</style>",
+        "custom_class": ""
+      }
+    },
+    "custom_liquid_PxeXVw": {
+      "type": "custom-liquid",
+      "name": "Custom liquid",
+      "settings": {
+        "custom_liquid": "<div class=\"iframe-wrapper\">\n<iframe\nclass=\"responsive-iframe\"  src=\"https://luma.com/embed/event/evt-mbMdCLktNHl65YN/simple\"\n  width=\"375\"\n  height=\"500\"\n  frameborder=\"0\"\n  style=\"border: 1px solid #bfcbda88; border-radius: 4px;\"\n  allow=\"fullscreen; payment\"\n  aria-hidden=\"false\"\n  tabindex=\"0\"\n></iframe>\n</div>\n\n<style>\n  .iframe-wrapper {\n    display: flex;\n    justify-content: center; /* centers iframe horizontally */\n    width: 100%;\n  }\n\n  .responsive-iframe {\n    width: 100%;        /* take full width of wrapper */\n    max-width: 375px;   /* mobile default */\n  }\n\n  @media (min-width: 768px) and (max-width: 1024px) {\n    .responsive-iframe {\n      max-width: 768px; /* iPad/tablet */\n    }\n  }\n\n  @media (min-width: 1025px) {\n    .responsive-iframe {\n      max-width: 1024px; /* Desktop */\n    }\n  }\n</style>",
+        "custom_class": ""
+      }
+    },
+    "custom_liquid_QzD9iC": {
+      "type": "custom-liquid",
+      "name": "Custom liquid",
+      "settings": {
+        "custom_liquid": "<div class=\"iframe-wrapper\">\n<iframe\nclass=\"responsive-iframe\"  src=\"https://luma.com/embed/event/evt-q4ol00zjGi2OEAW/simple\"\n  width=\"375\"\n  height=\"500\"\n  frameborder=\"0\"\n  style=\"border: 1px solid #bfcbda88; border-radius: 4px;\"\n  allow=\"fullscreen; payment\"\n  aria-hidden=\"false\"\n  tabindex=\"0\"\n></iframe>\n</div>\n\n<style>\n  .iframe-wrapper {\n    display: flex;\n    justify-content: center; /* centers iframe horizontally */\n    width: 100%;\n  }\n\n  .responsive-iframe {\n    width: 100%;        /* take full width of wrapper */\n    max-width: 375px;   /* mobile default */\n  }\n\n  @media (min-width: 768px) and (max-width: 1024px) {\n    .responsive-iframe {\n      max-width: 768px; /* iPad/tablet */\n    }\n  }\n\n  @media (min-width: 1025px) {\n    .responsive-iframe {\n      max-width: 1024px; /* Desktop */\n    }\n  }\n</style>",
+        "custom_class": ""
+      }
+    },
+    "custom_liquid_RdcLXk": {
+      "type": "custom-liquid",
+      "name": "Custom liquid",
+      "settings": {
+        "custom_liquid": "<div class=\"iframe-wrapper\">\n<iframe\nclass=\"responsive-iframe\"  src=\"https://luma.com/embed/event/evt-Hi2r80Z08KXo02R/simple\"\n  width=\"375\"\n  height=\"500\"\n  frameborder=\"0\"\n  style=\"border: 1px solid #bfcbda88; border-radius: 4px;\"\n  allow=\"fullscreen; payment\"\n  aria-hidden=\"false\"\n  tabindex=\"0\"\n></iframe>\n</div>\n\n<style>\n  .iframe-wrapper {\n    display: flex;\n    justify-content: center; /* centers iframe horizontally */\n    width: 100%;\n  }\n\n  .responsive-iframe {\n    width: 100%;        /* take full width of wrapper */\n    max-width: 375px;   /* mobile default */\n  }\n\n  @media (min-width: 768px) and (max-width: 1024px) {\n    .responsive-iframe {\n      max-width: 768px; /* iPad/tablet */\n    }\n  }\n\n  @media (min-width: 1025px) {\n    .responsive-iframe {\n      max-width: 1024px; /* Desktop */\n    }\n  }\n</style>",
         "custom_class": ""
       }
     },
@@ -832,10 +872,15 @@
     "workshop_scroll_8TbmgT",
     "empty_space_JqAWwh",
     "workshops_tabs_MC4VNt",
+    "custom_liquid_MRDViA",
+    "custom_liquid_Q8NPDA",
     "custom_liquid_hrHMNe",
     "custom_liquid_c44qUP",
     "custom_liquid_FJ4Nbk",
     "custom_liquid_NfWdUm",
+    "custom_liquid_PxeXVw",
+    "custom_liquid_QzD9iC",
+    "custom_liquid_RdcLXk",
     "custom_liquid_jUXrLT",
     "product_tabs_LGNa99",
     "custom_commitment_section_QyMGFd",
