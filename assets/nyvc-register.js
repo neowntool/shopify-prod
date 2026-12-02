@@ -140,9 +140,10 @@
     if (firstBad) { form.elements[firstBad].focus(); return; }
     if (!endpoint) { setErr('form', 'Registration is not open yet. Please try again later.'); return; }
     busy(detailsBtn, true, 'Sending OTP…');
-    call({ action: 'send_otp', phone: val('phone'), child_name: val('child_name') }).then(function (r) {
+    call({ action: 'send_otp', phone: val('phone'), child_name: val('child_name'), school: val('school') }).then(function (r) {
       busy(detailsBtn, false);
       if (!r.ok && r.error === 'already_registered') { alreadyRegistered(r.message); return; }
+      if (!r.ok && r.error === 'registration_closed') { setErr('school', r.message); form.elements.school.focus(); return; }
       if (!r.ok) { setErr(r.error === 'invalid_phone' ? 'phone' : 'form', r.message); return; }
       root.querySelector('[data-otp-phone]').textContent = '+91 ' + val('phone');
       clearOtp();

@@ -11,7 +11,8 @@
  *  - upload_*: video submission. Only registered phone numbers get an OTP; after it, the video
  *    goes to Google Drive as NYVC Videos / School / Standard / "Child - Div X - date time.mp4",
  *    and each upload is logged in the "Video Submissions" tab.
- *  - "Video Deadlines" tab (made on first use): the team sets each school's last date there.
+ *  - "Video Deadlines" tab (made on first use): the team sets each school's last date for videos
+ *    there, and its "Registration Close Date": after that date the school can't register any more.
  *  - neOwn orders: each registration becomes an order through ORDER_API_URL (see "neOwn orders").
  *
  * Setup (once):
@@ -84,6 +85,8 @@ function sendOtp_(body) {
   var mobile = cleanMobile_(body.phone);
   if (!mobile) return { ok: false, error: 'invalid_phone', message: 'Enter a valid 10-digit mobile number.' };
 
+  var closed = registrationClosed_(clean_(body.school, 120));
+  if (closed) return closed;
   // Don't spend an OTP on someone who is already registered.
   var childName = clean_(body.child_name, 80);
   if (childName && findExisting_(sheet_(body.tab), { phone: mobile, childName: childName })) return alreadyRegistered_(childName);
@@ -157,6 +160,8 @@ function register_(body) {
 
   var invalid = validate_(data);
   if (invalid) return { ok: false, error: 'invalid_form', field: invalid.field, message: invalid.message };
+  var closed = registrationClosed_(data.school);
+  if (closed) return { ok: false, error: 'invalid_form', field: 'school', message: closed.message };
   if (otp.length !== 6) return { ok: false, error: 'invalid_otp', message: 'Enter the 6-digit OTP.' };
 
   var limit = rateLimit_('verify', data.phone, [[600, 5, 'Too many wrong attempts. Please request a new OTP in 10 minutes.']]);
@@ -475,6 +480,33 @@ function deadlines_() {
     if (school && iso) map[school] = iso;
   });
   return map;
+}
+
+var REG_CLOSE_HEADING = 'Registration Close Date (DD/MM/YYYY)';
+
+/** Error object when the school's registration has closed (the day after its Registration Close Date,
+ *  India time; the "All schools" row covers schools without their own date), else null. */
+function registrationClosed_(school) {
+  if (!school) return null;
+  var ss = SpreadsheetApp.getActiveSpreadsheet();
+  var sheet = ss.getSheetByName(DEADLINES_SHEET);
+  if (!sheet || sheet.getLastRow() < 2) return null;
+  var vals = sheet.getRange(1, 1, sheet.getLastRow(), Math.max(sheet.getLastColumn(), 1)).getValues();
+  var col = vals[0].map(function (h) { return String(h).trim(); }).indexOf(REG_CLOSE_HEADING);
+  if (col < 0) return null;
+  var tz = ss.getSpreadsheetTimeZone(), want = normName_(school), own = '', all = '';
+  for (var i = 1; i < vals.length; i++) {
+    var name = normName_(vals[i][0]), iso = deadlineIso_(vals[i][col], tz);
+    if (name === want) own = iso;
+    else if (name === 'all schools') all = iso;
+  }
+  var iso = own || all;
+  if (!iso) return null;
+  var today = Utilities.formatDate(new Date(), 'Asia/Kolkata', 'yyyy-MM-dd');
+  if (today <= iso) return null;
+  var p = iso.split('-');
+  var label = Utilities.formatDate(new Date(Number(p[0]), Number(p[1]) - 1, Number(p[2]), 12), 'Asia/Kolkata', 'd MMMM yyyy');
+  return { ok: false, error: 'registration_closed', field: 'school', message: 'Registration for ' + school + ' closed on ' + label + '.' };
 }
 
 function deadlineIso_(v, tz) {
