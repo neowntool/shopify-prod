@@ -337,6 +337,7 @@
       "name": "Neown Reading SIP",
       "settings": {
         "backend_url": "https://prod-backend.neown.in",
+        "show_coupon": true,
         "success_url": "/pages/reading-sip-thank-you",
         "show_cards": true,
         "heading": "Choose Your Monthly Plan",
