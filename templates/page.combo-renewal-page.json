@@ -89,6 +89,7 @@
         },
         "slider_item_JLCjE8": {
           "type": "slider_item",
+          "disabled": true,
           "settings": {
             "background": "shopify://shop_images/reading_stop_web_banner_13.png",
             "mb_background": "shopify://shop_images/reading_stop_web_banner_13.png",
@@ -121,8 +122,8 @@
         "slider_item_8ggjCX": {
           "type": "slider_item",
           "settings": {
-            "background": "shopify://shop_images/worth_unboxing_-_toys_web_banner_26_1_1.png",
-            "mb_background": "shopify://shop_images/worth_unboxing_-_toys_web_banner_26_1_1.png",
+            "background": "shopify://shop_images/another_year_web_banner_2_1.png",
+            "mb_background": "shopify://shop_images/All_Year_Long_web_banner_1.png",
             "schedule_start": "2026-10-16 00:00",
             "schedule_end": "",
             "content_in_container": false,

@@ -301,6 +301,15 @@
             "deadline": "10 Dec 2026"
           }
         },
+        "school_CWyCWr": {
+          "type": "school",
+          "settings": {
+            "school": "Veer Bhagat Singh International School (Malad)",
+            "workshop": "30 Nov 2026",
+            "closes": "3 Dec 2026",
+            "deadline": "15 Dec 2026"
+          }
+        },
         "nyvc_dates_2": {
           "type": "school",
           "disabled": true,
@@ -334,6 +343,7 @@
       },
       "block_order": [
         "nyvc_dates_1",
+        "school_CWyCWr",
         "nyvc_dates_2",
         "nyvc_dates_3",
         "nyvc_dates_4"
@@ -641,7 +651,8 @@
       "settings": {
         "script_url": "https://script.google.com/macros/s/AKfycbykkd-ZpmRocuepRgZaENvEW6HUvx90nEM4j5HTsstk1ZdyCBKcqfnJ2lLgP4YRrxs/exec",
         "thank_you_url": "https://neown.in/pages/nyvc-thank-you",
-        "schools": "Rustomjee Cambridge International School (Thane)",
+        "sheet_tab": "main",
+        "schools": "Rustomjee Cambridge International School (Thane)\nVeer Bhagat Singh International School (Malad)",
         "standards": "Standard 3, Standard 4, Standard 5, Standard 6, Standard 7, Standard 8",
         "title": "Register for the neOwn Young Voices Championship",
         "step1_label": "Enter Details",
@@ -667,6 +678,8 @@
         "upload_heading": "Upload your video",
         "file_hint": "Vertical (9:16) video, up to 2 minutes",
         "upload_note": "Please submit only one entry. If you upload again, we'll use the latest video.",
+        "consent_text": "I allow neOwn to share my child's video, first name and school on neOwn's website, social media and promotional material for the neOwn Young Voices Championship.",
+        "consent_default": true,
         "upload_button": "Upload Video",
         "done_heading": "Video submitted!",
         "done_text": "Results will be posted on the website and emailed to the families of children who qualify for the Grand Finale."

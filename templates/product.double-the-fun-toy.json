@@ -26,8 +26,8 @@
         "slider_item_wzx4CE": {
           "type": "slider_item",
           "settings": {
-            "background": "shopify://shop_images/black_friday_toy_web_banner_22_1.png",
-            "mb_background": "shopify://shop_images/black_friday_toy_web_banner_22_1.png",
+            "background": "shopify://shop_images/All_Year_Long_web_banner_1.png",
+            "mb_background": "shopify://shop_images/All_Year_Long_web_banner_1.png",
             "schedule_start": "2026-10-16 00:00",
             "schedule_end": "",
             "content_in_container": false,
@@ -56,6 +56,7 @@
         },
         "slider_item_DHDGPx": {
           "type": "slider_item",
+          "disabled": true,
           "settings": {
             "background": "shopify://shop_images/read_toys_web_banner_10_1.png",
             "mb_background": "shopify://shop_images/read_toys_web_banner_10_1.png",
@@ -87,6 +88,7 @@
         },
         "slider_item_3mEnkr": {
           "type": "slider_item",
+          "disabled": true,
           "settings": {
             "background": "shopify://shop_images/toys_web_banner_11_1.png",
             "mb_background": "shopify://shop_images/toys_web_banner_11_1.png",
@@ -150,6 +152,7 @@
         },
         "slider_item_QN77hd": {
           "type": "slider_item",
+          "disabled": true,
           "settings": {
             "background": "shopify://shop_images/Doublle_the_fun_web_2_2_1.png",
             "mb_background": "shopify://shop_images/Doublle_the_fun_web_2_2_1.png",
@@ -181,6 +184,7 @@
         },
         "slider_item_7XeXfR": {
           "type": "slider_item",
+          "disabled": true,
           "settings": {
             "background": "shopify://shop_images/2.6.1.3-D.png",
             "mb_background": "shopify://shop_images/2.6.1.3.png",
@@ -212,6 +216,7 @@
         },
         "slider_item_L6wYMw": {
           "type": "slider_item",
+          "disabled": true,
           "settings": {
             "background": "shopify://shop_images/2.5.1.2_D.png",
             "mb_background": "shopify://shop_images/2.5.1.2.png",
@@ -243,6 +248,7 @@
         },
         "slider_item_r8e3rB": {
           "type": "slider_item",
+          "disabled": true,
           "settings": {
             "background": "shopify://shop_images/No_deposit_toy_banner_1.png",
             "mb_background": "shopify://shop_images/No_deposit_toy_banner_1.png",

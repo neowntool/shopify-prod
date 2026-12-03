@@ -84,8 +84,8 @@
         "slider_item_XWUhhw": {
           "type": "slider_item",
           "settings": {
-            "background": "shopify://shop_images/worth_unboxing_-_toys_web_banner_26_1_1.png",
-            "mb_background": "shopify://shop_images/worth_unboxing_-_toys_web_banner_26_1_1.png",
+            "background": "shopify://shop_images/All_Year_Long_web_banner_1.png",
+            "mb_background": "shopify://shop_images/All_Year_Long_web_banner_1.png",
             "schedule_start": "2026-10-01 00:00",
             "schedule_end": "",
             "content_in_container": false,

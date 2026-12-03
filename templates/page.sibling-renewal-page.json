@@ -20,8 +20,8 @@
         "slider_item_GMUaCG": {
           "type": "slider_item",
           "settings": {
-            "background": "shopify://shop_images/Exclusives_renew_web_banner_3_1.png",
-            "mb_background": "shopify://shop_images/Exclusives_renew_web_banner_3_1.png",
+            "background": "shopify://shop_images/look_forward_gifitng_web_banner_1.png",
+            "mb_background": "shopify://shop_images/another_year_web_banner_3_1.png",
             "schedule_start": "",
             "schedule_end": "",
             "content_in_container": false,
@@ -51,8 +51,8 @@
         "slider_item_R9T94c": {
           "type": "slider_item",
           "settings": {
-            "background": "shopify://shop_images/flash_15_web_banner_23_2_1.png",
-            "mb_background": "shopify://shop_images/flash_15_web_banner_23_2_1.png",
+            "background": "shopify://shop_images/reading_a_resolution_web_banner_1.png",
+            "mb_background": "shopify://shop_images/reading_a_resolution_web_banner_1.png",
             "schedule_start": "2026-11-13 00:00",
             "schedule_end": "",
             "content_in_container": false,

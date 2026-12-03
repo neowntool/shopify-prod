@@ -54,10 +54,10 @@
         "slider_item_TpeEXK": {
           "type": "slider_item",
           "settings": {
-            "background": "shopify://shop_images/flash_15_web_banner_22_1.png",
-            "mb_background": "shopify://shop_images/flash_15_web_banner_22_2_1.png",
+            "background": "shopify://shop_images/reading_a_resolution_web_banner_1.png",
+            "mb_background": "shopify://shop_images/reading_a_resolution_web_banner_1.png",
             "schedule_start": "2026-11-27 00:00",
-            "schedule_end": "2026-11-30 00:00",
+            "schedule_end": "",
             "content_in_container": true,
             "content_position": "right middle",
             "text_alignment": "right",
@@ -84,10 +84,9 @@
         },
         "slider_item_kULjQF": {
           "type": "slider_item",
-          "disabled": true,
           "settings": {
-            "background": "shopify://shop_images/black_friday_toy_web_banner_22_1.png",
-            "mb_background": "shopify://shop_images/black_friday_toy_web_banner_22_1.png",
+            "background": "shopify://shop_images/All_Year_Long_web_banner_1.png",
+            "mb_background": "shopify://shop_images/All_Year_Long_web_banner_1.png",
             "schedule_start": "",
             "schedule_end": "",
             "content_in_container": true,
@@ -117,8 +116,8 @@
         "slider_item_XBrRWF": {
           "type": "slider_item",
           "settings": {
-            "background": "shopify://shop_images/Exclusives_renew_web_banner_3_1.png",
-            "mb_background": "shopify://shop_images/Exclusives_renew_web_banner_3_1.png",
+            "background": "shopify://shop_images/another_year_web_banner_3_1.png",
+            "mb_background": "shopify://shop_images/another_year_web_banner_3_1.png",
             "schedule_start": "",
             "schedule_end": "",
             "content_in_container": true,

@@ -58,8 +58,8 @@
         "slider_item_P7UQhm": {
           "type": "slider_item",
           "settings": {
-            "background": "shopify://shop_images/black_friday_toy_web_banner_22_1.png",
-            "mb_background": "shopify://shop_images/black_friday_toy_web_banner_22_1.png",
+            "background": "shopify://shop_images/All_Year_Long_web_banner_1.png",
+            "mb_background": "shopify://shop_images/All_Year_Long_web_banner_1.png",
             "schedule_start": "",
             "schedule_end": "",
             "content_in_container": false,
@@ -184,6 +184,7 @@
         },
         "slider_item_FUBPfj": {
           "type": "slider_item",
+          "disabled": true,
           "settings": {
             "background": "shopify://shop_images/Plan_got_bigger_web_2_5_1.png",
             "mb_background": "shopify://shop_images/Plan_got_bigger_web_3_2_1.png",
@@ -215,6 +216,7 @@
         },
         "slider_item_bKeE8T": {
           "type": "slider_item",
+          "disabled": true,
           "settings": {
             "background": "shopify://shop_images/2.5.1.2_D.png",
             "mb_background": "shopify://shop_images/2.5.1.2.png",
@@ -246,6 +248,7 @@
         },
         "slider_item_L6wYMw": {
           "type": "slider_item",
+          "disabled": true,
           "settings": {
             "background": "shopify://shop_images/2.3.1.3-D.png",
             "mb_background": "shopify://shop_images/2.3.1.3.png",
@@ -277,6 +280,7 @@
         },
         "slider_item_r8e3rB": {
           "type": "slider_item",
+          "disabled": true,
           "settings": {
             "background": "shopify://shop_images/No_deposit_toy_banner_1.png",
             "mb_background": "shopify://shop_images/No_deposit_toy_banner_1.png",

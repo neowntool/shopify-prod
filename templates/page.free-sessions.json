@@ -233,6 +233,7 @@
     },
     "custom_liquid_MRDViA": {
       "type": "custom-liquid",
+      "disabled": true,
       "name": "Custom liquid",
       "settings": {
         "custom_liquid": "<div class=\"iframe-wrapper\">\n<iframe\nclass=\"responsive-iframe\"  src=\"https://luma.com/embed/event/evt-D6Li6IEgDQICmJw/simple\"\n  width=\"375\"\n  height=\"500\"\n  frameborder=\"0\"\n  style=\"border: 1px solid #bfcbda88; border-radius: 4px;\"\n  allow=\"fullscreen; payment\"\n  aria-hidden=\"false\"\n  tabindex=\"0\"\n></iframe>\n</div>\n\n<style>\n  .iframe-wrapper {\n    display: flex;\n    justify-content: center; /* centers iframe horizontally */\n    width: 100%;\n  }\n\n  .responsive-iframe {\n    width: 100%;        /* take full width of wrapper */\n    max-width: 375px;   /* mobile default */\n  }\n\n  @media (min-width: 768px) and (max-width: 1024px) {\n    .responsive-iframe {\n      max-width: 768px; /* iPad/tablet */\n    }\n  }\n\n  @media (min-width: 1025px) {\n    .responsive-iframe {\n      max-width: 1024px; /* Desktop */\n    }\n  }\n</style>",
@@ -241,6 +242,7 @@
     },
     "custom_liquid_Q8NPDA": {
       "type": "custom-liquid",
+      "disabled": true,
       "name": "Custom liquid",
       "settings": {
         "custom_liquid": "<div class=\"iframe-wrapper\">\n<iframe\nclass=\"responsive-iframe\"  src=\"https://luma.com/embed/event/evt-BAXNKakvtQhggKa/simple\"\n  width=\"375\"\n  height=\"500\"\n  frameborder=\"0\"\n  style=\"border: 1px solid #bfcbda88; border-radius: 4px;\"\n  allow=\"fullscreen; payment\"\n  aria-hidden=\"false\"\n  tabindex=\"0\"\n></iframe>\n</div>\n\n<style>\n  .iframe-wrapper {\n    display: flex;\n    justify-content: center; /* centers iframe horizontally */\n    width: 100%;\n  }\n\n  .responsive-iframe {\n    width: 100%;        /* take full width of wrapper */\n    max-width: 375px;   /* mobile default */\n  }\n\n  @media (min-width: 768px) and (max-width: 1024px) {\n    .responsive-iframe {\n      max-width: 768px; /* iPad/tablet */\n    }\n  }\n\n  @media (min-width: 1025px) {\n    .responsive-iframe {\n      max-width: 1024px; /* Desktop */\n    }\n  }\n</style>",
