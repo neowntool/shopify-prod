@@ -220,10 +220,13 @@
     $('[data-ty-pay]').hidden = false;
     $('[data-ty-paidtag]').hidden = false;
     $('[data-ty-nopay]').hidden = true;
-    $('[data-ty-amount]').textContent = r.price;
+    // With a coupon the first payment is lower; the receipt carries it as paid (+ coupon).
+    var hasCoupon = r.coupon && Number(r.paid) > 0;
+    $('[data-ty-amount]').textContent = hasCoupon ? r.paid : r.price;
     $('[data-ty-plan]').textContent = r.plan;
     $('[data-ty-paid-on]').textContent = fmt(paid);
-    $('[data-ty-renews]').textContent = 'Monthly · Autopay';
+    $('[data-ty-renews]').textContent = hasCoupon ? '₹' + r.price + '/month from next month · Autopay' : 'Monthly · Autopay';
+    if (hasCoupon) $('[data-ty-plan]').textContent = r.plan + ' (coupon ' + String(r.coupon).slice(0, 40) + ')';
     if (r.phoneMasked) $('[data-ty-login]').innerHTML += ' Log in with <strong>+91 ' + r.phoneMasked.replace(/[<>&]/g, '') + '</strong>.';
     s3.innerHTML = s3tpl.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace('[date]', '<strong>' + fmtShort(pickBy) + '</strong>');
     if (r.aud === 'siblings') $('[data-ty-step2]').textContent += ' Add both children.';
@@ -244,7 +247,8 @@
     var type = rc.aud === 'siblings' ? 'sibling' : 'single';
     var b = String(rc.books || ((rc.plan || '').match(/\d+/) || [''])[0]);
     var planId = 'sip_' + type + '_' + (type === 'sibling' ? b + '_' + b : b);
-    var price = Number(rc.price) || 0;
+    // With a coupon the first payment is lower than the plan price.
+    var price = (rc.coupon && Number(rc.paid) > 0 ? Number(rc.paid) : Number(rc.price)) || 0;
     window.dataLayer = window.dataLayer || [];
     window.dataLayer.push({ ecommerce: null });
     window.dataLayer.push({
@@ -254,6 +258,7 @@
       ecommerce: {
         transaction_id: pid,
         value: price,
+        coupon: rc.coupon ? String(rc.coupon).slice(0, 60) : undefined,
         currency: 'INR',
         items: [{ item_id: planId, item_name: rc.plan || planId, item_category: 'reading_sip', item_variant: type, price: price, quantity: 1 }]
       }

@@ -6,6 +6,9 @@
     POST {backend}/razorpay/create-subscription/shopify  { planId, name, phone, email, source, utmParameters? } → { subscriptionId, keyId, prefill }
       utmParameters: from this page's utm_* query params, kept in sessionStorage ("neown_sip_utm") for the visit.
       If the backend rejects utmParameters (older deploy), the call is retried once without them.
+    GET  {backend}/users/verify-discount-code?email&discountCode&planId
+      → { valid, code, discountAmount, message }   (coupon section, only when "Show coupon box" is on)
+      An applied code is sent as discountCode to create-subscription, which checks it again.
     POST {backend}/razorpay/verify-payment       { paymentId, subscriptionId, signature }
       Razorpay's response is saved in localStorage ("neown_sip_pending_verify") before this call and cleared once
       the backend answers. Network errors, 429 and 5xx are retried; anything still pending is re-sent on the next
@@ -141,6 +144,47 @@
   #sip-modal-{{ sid }} .is-invalid, #sip-modal-{{ sid }} .sip-phone.is-invalid { border-color: var(--sip-err) !important; }
   #sip-modal-{{ sid }} .sip-ferr { color: var(--sip-err); font-size: 12.5px; margin-top: 5px; }
   #sip-modal-{{ sid }} .sip-ferr:empty { display: none; }
+  /* coupon */
+  #sip-modal-{{ sid }} .sip-cp { margin: 4px 0 18px; }
+  #sip-modal-{{ sid }} .sip-cp[hidden], #sip-modal-{{ sid }} .sip-cp [hidden] { display: none !important; }
+  #sip-modal-{{ sid }} .sip-cp-box { border: 1px solid color-mix(in srgb, var(--sip-accent) 28%, #fff); border-radius: 14px; background: var(--sip-soft); transition: background .2s; }
+  #sip-modal-{{ sid }} .sip-cp.is-open .sip-cp-box { background: #fbfdea; border-color: #ecefc4; }
+  #sip-modal-{{ sid }} .sip-cp-head { display: flex; align-items: center; gap: 14px; width: 100%; padding: 14px 16px; border: 0; background: none; font: inherit; color: inherit; text-align: left; cursor: pointer; border-radius: 14px; }
+  #sip-modal-{{ sid }} .sip-cp.is-open .sip-cp-head { cursor: default; padding-bottom: 10px; }
+  #sip-modal-{{ sid }} .sip-cp-head:focus-visible { outline: 2px solid var(--sip-accent); outline-offset: 2px; }
+  #sip-modal-{{ sid }} .sip-cp-ic { flex: 0 0 auto; width: 42px; height: 42px; border-radius: 50%; display: inline-flex; align-items: center; justify-content: center; color: var(--sip-accent); background: #fff; }
+  #sip-modal-{{ sid }} .sip-cp.is-open .sip-cp-ic { background: color-mix(in srgb, var(--sip-accent) 14%, #fff); }
+  #sip-modal-{{ sid }} .sip-cp-txt { flex: 1; min-width: 0; }
+  #sip-modal-{{ sid }} .sip-cp-txt strong { display: block; font-size: 15px; font-weight: 600; line-height: 1.3; color: var(--sip-ink); }
+  #sip-modal-{{ sid }} .sip-cp-txt span { display: block; margin-top: 2px; font-size: 13px; line-height: 1.35; color: var(--sip-muted); }
+  #sip-modal-{{ sid }} .sip-cp-go { flex: 0 0 auto; width: 30px; height: 30px; color: var(--sip-accent); }
+  #sip-modal-{{ sid }} .sip-cp.is-open .sip-cp-go { display: none; }
+  #sip-modal-{{ sid }} .sip-cp-form { padding: 0 16px 14px; }
+  #sip-modal-{{ sid }} .sip-cp-row { display: flex; gap: 10px; }
+  #sip-modal-{{ sid }} .sip-cp-row input { flex: 1; min-width: 0; height: 48px; text-transform: uppercase; letter-spacing: .03em; }
+  #sip-modal-{{ sid }} .sip-cp-row input::placeholder { text-transform: none; letter-spacing: 0; }
+  #sip-modal-{{ sid }} .sip-cp-apply { flex: 0 0 auto; min-width: 92px; height: 48px; padding: 0 18px; border: 1.5px solid var(--sip-accent); border-radius: 10px; background: #fff; color: var(--sip-accent); font: inherit; font-size: 15px; font-weight: 600; cursor: pointer; }
+  #sip-modal-{{ sid }} .sip-cp-apply:hover:not(:disabled) { background: var(--sip-accent); color: #fff; }
+  #sip-modal-{{ sid }} .sip-cp-apply:disabled { opacity: .5; cursor: not-allowed; }
+  #sip-modal-{{ sid }} .sip-cp-apply.is-busy { opacity: .75; cursor: progress; }
+  #sip-modal-{{ sid }} .sip-cp-ok { display: flex; align-items: center; gap: 12px; padding: 12px 14px; border: 1.5px dashed #2f9e5b; border-radius: 12px; background: #e6f8ec; animation: sip-pop .25s ease-out; }
+  #sip-modal-{{ sid }} .sip-cp-ok svg { flex: 0 0 auto; color: #1f8a4c; }
+  #sip-modal-{{ sid }} .sip-cp-ok p { flex: 1; margin: 0; font-size: 14.5px; font-weight: 600; line-height: 1.35; color: var(--sip-ink); }
+  #sip-modal-{{ sid }} .sip-cp-ok p b { font-weight: 700; color: #1f8a4c; }
+  #sip-modal-{{ sid }} .sip-cp-rm { flex: 0 0 auto; border: 0; background: none; padding: 6px 4px; font: inherit; font-size: 14px; font-weight: 600; color: var(--sip-cta); cursor: pointer; }
+  #sip-modal-{{ sid }} .sip-cp-rm:hover { text-decoration: underline; }
+  #sip-modal-{{ sid }} .sip-charge { margin-top: 14px; }
+  #sip-modal-{{ sid }} .sip-charge h4 { margin: 0 0 8px; font-size: 15px; font-weight: 600; color: var(--sip-ink); letter-spacing: normal; text-transform: none; }
+  #sip-modal-{{ sid }} .sip-charge ol { list-style: none; margin: 0; padding: 12px 16px; border: 1px solid var(--sip-line); border-radius: 12px; background: #f6f5f8; }
+  #sip-modal-{{ sid }} .sip-charge li { position: relative; display: flex; justify-content: space-between; gap: 12px; padding-left: 28px; font-size: 14.5px; line-height: 1.4; color: var(--sip-muted); }
+  #sip-modal-{{ sid }} .sip-charge li + li { margin-top: 18px; }
+  #sip-modal-{{ sid }} .sip-charge li::before { content: ''; position: absolute; left: 0; top: 3px; width: 14px; height: 14px; border: 2px solid var(--sip-accent); border-radius: 50%; background: #fff; }
+  #sip-modal-{{ sid }} .sip-charge li:first-child { color: var(--sip-ink); font-weight: 600; }
+  #sip-modal-{{ sid }} .sip-charge li:first-child::before { background: var(--sip-accent); }
+  #sip-modal-{{ sid }} .sip-charge li:first-child::after { content: ''; position: absolute; left: 8px; top: 21px; width: 1px; height: 18px; background: #d9d6e2; }
+  #sip-modal-{{ sid }} .sip-charge li span { white-space: nowrap; font-variant-numeric: tabular-nums; }
+  @keyframes sip-pop { from { transform: scale(.97); opacity: 0; } to { transform: none; opacity: 1; } }
+  @media (prefers-reduced-motion: reduce) { #sip-modal-{{ sid }} .sip-cp-ok { animation: none; } }
   #sip-modal-{{ sid }} .sip-btn { width: 100%; height: 56px; border: 0; border-radius: 10px; background: var(--sip-cta); color: #fff; font: inherit; font-size: 16px; font-weight: 700; cursor: pointer; margin-top: 8px; }
   #sip-modal-{{ sid }} .sip-btn:disabled { background: #d9d9dd; color: #9b9aa2; cursor: not-allowed; }
   #sip-modal-{{ sid }} .sip-btn.is-busy { background: var(--sip-cta); color: #fff; opacity: .75; cursor: progress; }
@@ -279,6 +323,36 @@
           <input id="sip-email-{{ sid }}" name="email" type="email" placeholder="Enter your email address" autocomplete="email" required>
           <div class="sip-ferr" data-for="email"></div>
         </div>
+        {%- if section.settings.show_coupon -%}
+        <div class="sip-cp" data-cp>
+          <div class="sip-cp-box" data-cp-box>
+            <button type="button" class="sip-cp-head" data-cp-open aria-expanded="false" aria-controls="sip-cp-form-{{ sid }}">
+              <span class="sip-cp-ic" aria-hidden="true"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9.5V7a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v2.5a2.5 2.5 0 0 0 0 5V17a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-2.5a2.5 2.5 0 0 0 0-5z"/><path d="M9.5 14.5l5-5"/><circle cx="9.75" cy="9.75" r=".6" fill="currentColor"/><circle cx="14.25" cy="14.25" r=".6" fill="currentColor"/></svg></span>
+              <span class="sip-cp-txt"><strong>{{ section.settings.coupon_heading | escape }}</strong><span>{{ section.settings.coupon_sub | escape }}</span></span>
+              <svg class="sip-cp-go" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M8 12h8M13 8.5l3.5 3.5-3.5 3.5"/></svg>
+            </button>
+            <div class="sip-cp-form" id="sip-cp-form-{{ sid }}" data-cp-form hidden>
+              <div class="sip-cp-row">
+                <input id="sip-cp-in-{{ sid }}" name="coupon" aria-label="Coupon code" placeholder="Enter coupon code" autocomplete="off" autocapitalize="characters" spellcheck="false" maxlength="60" enterkeyhint="done">
+                <button type="button" class="sip-cp-apply" data-cp-apply disabled>Apply</button>
+              </div>
+              <div class="sip-ferr" data-for="coupon" role="alert"></div>
+            </div>
+          </div>
+          <div class="sip-cp-ok" data-cp-ok hidden role="status">
+            <svg width="28" height="28" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 1.5l2.6 1.9 3.2-.1 1 3.1 2.6 1.9-1 3.1 1 3.1-2.6 1.9-1 3.1-3.2-.1L12 22.5l-2.6-1.9-3.2.1-1-3.1-2.6-1.9 1-3.1-1-3.1 2.6-1.9 1-3.1 3.2.1z"/><path d="M9 15.5l6-7" stroke="#e6f8ec" stroke-width="1.8" stroke-linecap="round"/><circle cx="9.3" cy="9.3" r="1.3" fill="#e6f8ec"/><circle cx="14.7" cy="14.7" r="1.3" fill="#e6f8ec"/></svg>
+            <p data-cp-ok-text></p>
+            <button type="button" class="sip-cp-rm" data-cp-remove>Remove</button>
+          </div>
+          <div class="sip-charge" data-cp-charge hidden>
+            <h4>How you'll be charged</h4>
+            <ol>
+              <li>Today <span data-cp-today></span></li>
+              <li>Every month after that <span data-cp-later></span></li>
+            </ol>
+          </div>
+        </div>
+        {%- endif -%}
         <button type="submit" class="sip-btn" data-continue disabled>{{ section.settings.continue_label | escape }} &rarr;</button>
         {%- if section.settings.trust_line != blank -%}<p class="sip-trust">{{ section.settings.trust_line | escape }}</p>{%- endif -%}
       </form>
@@ -413,7 +487,7 @@
   function openModal(card, ctaLocation) {
     var changed = !plan || plan.planId !== card.dataset.planId;
     plan = card.dataset;
-    if (changed) sub = null;
+    if (changed) { sub = null; if (coupon) cpClear(true, 'Plan changed. Tap Apply to use the coupon again.'); }
     $('[data-m-title]').textContent = plan.title;
     $('[data-m-price]').textContent = '₹' + plan.price + '/month';
     lastFocus = document.activeElement;
@@ -421,6 +495,7 @@
     document.documentElement.classList.add('sip-lock');
     goStep(1);
     refreshContinue();
+    cpRefresh();
     setTimeout(function () { (form.elements.name.value ? btnContinue : form.elements.name).focus(); }, 30);
     track('sip_plan_select', { cta_location: ctaLocation || 'plan_card' });
   }
@@ -430,7 +505,7 @@
     if (!modal.hidden && step === 1) track('sip_modal_close', { step: 'details' });
     modal.hidden = true;
     document.documentElement.classList.remove('sip-lock');
-    if (step === 3) { form.reset(); sub = null; }
+    if (step === 3) { form.reset(); sub = null; cpClear(false); }
     if (lastFocus && lastFocus.focus) lastFocus.focus();
   }
   modal.querySelectorAll('[data-close]').forEach(function (el) { el.addEventListener('click', closeModal); });
@@ -488,13 +563,128 @@
     });
   });
 
+  /* ---------- coupon ---------- */
+  // Optional. Untouched, Continue works exactly as before. An applied code belongs to one plan + email,
+  // so changing either removes it (the backend checks it against both).
+  var cpEl = $('[data-cp]');
+  var coupon = null;      // { code, off, today, planId, email } once applied
+  var cpBusy = false;
+  var cp = cpEl && {
+    open: cpEl.querySelector('[data-cp-open]'), form: cpEl.querySelector('[data-cp-form]'),
+    input: cpEl.querySelector('input[name="coupon"]'), apply: cpEl.querySelector('[data-cp-apply]'),
+    err: cpEl.querySelector('.sip-ferr[data-for="coupon"]'), box: cpEl.querySelector('[data-cp-box]'),
+    ok: cpEl.querySelector('[data-cp-ok]'), okText: cpEl.querySelector('[data-cp-ok-text]'),
+    charge: cpEl.querySelector('[data-cp-charge]'), today: cpEl.querySelector('[data-cp-today]'),
+    later: cpEl.querySelector('[data-cp-later]'), remove: cpEl.querySelector('[data-cp-remove]')
+  };
+  function rupees(n) { n = Number(n) || 0; return '₹' + (n % 1 ? n.toFixed(2) : String(n)); }
+  function cpCode() { return cp ? cp.input.value.replace(/\s+/g, '').toUpperCase() : ''; }
+  function cpError(text) {
+    if (!cp) return;
+    cp.err.textContent = text || '';
+    cp.input.classList.toggle('is-invalid', !!text);
+  }
+  function cpExpand(focus) {
+    if (!cp) return;
+    cpEl.classList.add('is-open');
+    cp.open.setAttribute('aria-expanded', 'true');
+    cp.form.hidden = false;
+    if (focus) cp.input.focus();
+  }
+  function cpRefresh() {
+    if (!cp) return;
+    cp.apply.disabled = cpBusy || !cpCode();
+    cp.box.hidden = !!coupon;
+    cp.ok.hidden = cp.charge.hidden = !coupon;
+    if (coupon) {
+      cp.okText.innerHTML = 'You saved <b></b> with <b></b>';
+      cp.okText.children[0].textContent = rupees(coupon.off);
+      cp.okText.children[1].textContent = '\u201C' + coupon.code + '\u201D';
+      cp.today.textContent = rupees(coupon.today);
+      cp.later.textContent = rupees(plan.price);
+    }
+  }
+  // Drop an applied coupon (plan or email changed, or Remove). keepText leaves the code in the box to re-apply.
+  function cpClear(keepText, note) {
+    if (!cp) return;
+    var had = !!coupon;
+    coupon = null;
+    if (!keepText) cp.input.value = '';
+    cpError(note || '');
+    if (had || note) cpExpand(false);
+    cpRefresh();
+  }
+  function verifyCoupon(code) {
+    var d = values();
+    var q = '?email=' + encodeURIComponent(d.email) + '&discountCode=' + encodeURIComponent(code) + '&planId=' + encodeURIComponent(plan.planId);
+    return fetch(backend + '/users/verify-discount-code' + q, { headers: { Accept: 'application/json' } })
+      .then(function (r) { return r.json().catch(function () { return {}; }).then(function (j) { j._status = r.status; return j; }); });
+  }
+  function couponMessage(r) {
+    if (r._status === 429) return 'Too many tries. Please wait a minute and try again.';
+    if (r._status >= 500) return 'We could not check the coupon right now. Please try again.';
+    if (r._status === 400 || r._status === 404 || r.valid === false) return 'This coupon code is not valid for this plan.';
+    return 'We could not check the coupon right now. Please try again.';
+  }
+  // Resolves true when the code is applied.
+  function applyCoupon() {
+    if (!cp || cpBusy) return Promise.resolve(false);
+    var code = cpCode();
+    if (!code) { cpError('Enter a coupon code'); return Promise.resolve(false); }
+    var d = values(), errs = validate(d);
+    if (errs.email) {
+      setFieldError('email', d.email ? errs.email : 'Enter your email to apply the coupon');
+      form.elements.email.focus();
+      return Promise.resolve(false);
+    }
+    if (!backend) { cpError('Coupons are not available right now.'); return Promise.resolve(false); }
+    cpBusy = true; cpError('');
+    cp.apply.classList.add('is-busy'); cp.apply.textContent = 'Checking…'; cpRefresh();
+    var forPlan = plan.planId, forEmail = d.email.toLowerCase();
+    return verifyCoupon(code).then(function (r) {
+      if (!plan || plan.planId !== forPlan) return false;   // plan changed while checking
+      var off = Number(r.discountAmount);
+      if (r._status >= 200 && r._status < 300 && r.valid && off > 0) {
+        coupon = { code: String(r.code || code).toUpperCase(), off: off, today: Math.max(1, Math.round((Number(plan.price) - off) * 100) / 100), planId: forPlan, email: forEmail };
+        cp.input.value = coupon.code;
+        return true;
+      }
+      cpError(r.valid === false && r.message ? r.message : couponMessage(r));
+      return false;
+    }, function () {
+      cpError('Network issue. Please check your connection and try again.');
+      return false;
+    }).then(function (okd) {
+      cpBusy = false;
+      cp.apply.classList.remove('is-busy'); cp.apply.textContent = 'Apply';
+      cpRefresh();
+      if (okd) cp.remove.focus();
+      return okd;
+    });
+  }
+  if (cp) {
+    cp.open.addEventListener('click', function () { cpExpand(true); });
+    cp.input.addEventListener('input', function () { if (cp.err.textContent) cpError(''); cpRefresh(); });
+    cp.input.addEventListener('keydown', function (e) { if (e.key === 'Enter') { e.preventDefault(); applyCoupon(); } });
+    cp.apply.addEventListener('click', applyCoupon);
+    cp.remove.addEventListener('click', function () { cpClear(false); cp.input.focus(); });
+    form.elements.email.addEventListener('input', function () {
+      if (coupon && values().email.toLowerCase() !== coupon.email) cpClear(true, 'Email changed. Tap Apply to use the coupon again.');
+    });
+  }
+
   form.addEventListener('submit', function (e) {
     e.preventDefault();
     var d = values(), errs = validate(d);
     ['name', 'phone', 'email'].forEach(function (k) { setFieldError(k, errs[k]); trackFieldError(k, errs[k], d[k]); });
     if (Object.keys(errs).length) return;
     if (!backend) { showMsg('err', 'Subscription is not configured yet (backend URL missing).'); return; }
-    if (busy) return;
+    if (busy || cpBusy) return;
+    // A code typed but not applied yet is applied first; payment only opens if it's valid.
+    if (cp && !coupon && cpCode()) {
+      applyCoupon().then(function (okd) { if (okd) { track('sip_details_submit'); startPayment(); } else cp.input.focus(); });
+      return;
+    }
     track('sip_details_submit');
     startPayment();
   });
@@ -574,6 +764,7 @@
     btnContinue.classList.toggle('is-busy', b);
     if (b) btnContinue.textContent = label; else { btnContinue.innerHTML = continueLabel; refreshContinue(); }
     form.querySelectorAll('input').forEach(function (i) { i.readOnly = b; });
+    if (cp) { cp.apply.disabled = b || cpBusy || !cpCode(); cp.remove.disabled = b; }
   }
   function showMsg(kind, text) { msg.className = 'sip-msg ' + kind; msg.textContent = text; }
   function clearMsg() { msg.className = 'sip-msg'; msg.textContent = ''; }
@@ -589,19 +780,29 @@
     clearMsg();
     setIndicator(2);
     var d = values();
-    var hash = [plan.planId, d.name, d.phone, d.email].join('|');
+    var code = coupon ? coupon.code : '';
+    var hash = [plan.planId, d.name, d.phone, d.email, code].join('|');
     if (sub && sub.hash === hash) { openCheckout(d); return; }
     setBusy(true, 'Setting up your Plan…');
-    Promise.all([loadRazorpay(), createSubscription({ planId: plan.planId, name: d.name, phone: d.phone, email: d.email, source: 'shopify-subscriptions-page' })])
+    Promise.all([loadRazorpay(), createSubscription(Object.assign({ planId: plan.planId, name: d.name, phone: d.phone, email: d.email, source: 'shopify-subscriptions-page' }, code ? { discountCode: code } : {}))])
       .then(function (res) {
         var r = res[1];
         if (!ok2xx(r) || !r.subscriptionId || !r.keyId) {
+          // The backend checks the coupon again; if it now refuses it, show that on the coupon box.
+          if (code && r._status === 400 && typeof ((r.message && r.message.message) || r.message) === 'string') {
+            backToDetails('', '');
+            cpClear(true, (r.message && r.message.message) || r.message);
+            return;
+          }
           var er = apiError(r);
           backToDetails('err', er.fields ? '' : er.text);
           if (er.fields) Object.keys(er.fields).forEach(function (k) { setFieldError(k, er.fields[k]); });
           return;
         }
-        sub = { id: r.subscriptionId, key: r.keyId, prefill: r.prefill, hash: hash };
+        var da = r.discountApplied;
+        if (coupon && da && Number(da.firstCyclePayable) > 0) coupon.today = Number(da.firstCyclePayable);
+        cpRefresh();
+        sub = { id: r.subscriptionId, key: r.keyId, prefill: r.prefill, hash: hash, today: coupon ? coupon.today : null, code: code };
         openCheckout(d);
       })
       .catch(function (e) {
@@ -615,7 +816,7 @@
       key: sub.key,
       subscription_id: sub.id,
       name: root.dataset.brand || 'neOwn',
-      description: plan.title + ' · ₹' + plan.price + '/month',
+      description: plan.title + (sub.code ? ' · ' + rupees(sub.today) + ' today, then ₹' + plan.price + '/month' : ' · ₹' + plan.price + '/month'),
       prefill: sub.prefill || { name: d.name, email: d.email, contact: d.phone },
       notes: { plan: plan.title },
       theme: { color: root.dataset.accent || '#5F35E8' },
@@ -665,7 +866,7 @@
           event_id: pid,
           payment_id: pid,
           subscription_id: resp.razorpay_subscription_id || (sub && sub.id) || '',
-          value: Number(plan.price) || 0,
+          value: (sub && sub.code ? Number(sub.today) : Number(plan.price)) || 0,   // first payment (lower with a coupon)
           currency: 'INR',
           content_ids: [pp.plan_id],
           content_name: plan.title,
@@ -771,6 +972,7 @@
     var d = values();
     var receipt = {
       v: 1, plan: plan.title, price: plan.price, aud: plan.aud, books: plan.books,
+      paid: sub && sub.code ? sub.today : undefined, coupon: (sub && sub.code) || undefined,
       paymentId: resp && resp.razorpay_payment_id, subscriptionId: (resp && resp.razorpay_subscription_id) || (sub && sub.id),
       firstName: (d.name.split(' ')[0] || '').slice(0, 30),
       phoneMasked: d.phone ? d.phone.slice(0, 2) + '\u2022\u2022\u2022\u2022\u2022' + d.phone.slice(-3) : '',
@@ -798,7 +1000,7 @@
     busy = false; verifying = false;
     modal.hidden = true;
     document.documentElement.classList.remove('sip-lock');
-    if (paidOk) { form.reset(); sub = null; paidOk = false; }
+    if (paidOk) { form.reset(); sub = null; paidOk = false; cpClear(false); }
     setBusy(false);
     goStep(1);
   }
@@ -852,6 +1054,9 @@
     { "type": "text", "id": "details_heading", "label": "Heading", "default": "Almost there!" },
     { "type": "text", "id": "details_sub", "label": "Text", "default": "Just a few details to get your subscription started." },
     { "type": "text", "id": "continue_label", "label": "Button", "default": "Continue to Payment" },
+    { "type": "checkbox", "id": "show_coupon", "label": "Show coupon box", "default": false, "info": "Needs the backend with GET /users/verify-discount-code. Parents who skip it pay as before." },
+    { "type": "text", "id": "coupon_heading", "label": "Coupon heading", "default": "Have a coupon code?" },
+    { "type": "text", "id": "coupon_sub", "label": "Coupon text", "default": "Get a discount on your first month." },
     { "type": "text", "id": "trust_line", "label": "Line under button", "default": "Secure payment by Razorpay · UPI Autopay or card" },
     { "type": "header", "content": "Popup: confirming payment" },
     { "type": "text", "id": "confirm_heading", "label": "Confirming screen: heading", "default": "Confirming your payment…" },

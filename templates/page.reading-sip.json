@@ -219,7 +219,8 @@
         "success_cta_url": "",
         "accent_color": "#5f35e8",
         "highlight_color": "#eefc74",
-        "cta_color": "#e945a9"
+        "cta_color": "#e945a9",
+        "show_coupon": true
       }
     },
     "lp14steps_BEDXax": {
