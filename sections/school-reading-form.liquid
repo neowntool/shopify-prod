@@ -39,7 +39,7 @@
   <div class="srp-card{% if section.settings.school_logo != blank and section.settings.cobrand_accent %} srp-card--accent{% endif %}">
     {% if section.settings.school_logo != blank %}
       <div class="srp-cobrand">
-        {{ section.settings.school_logo | image_url: width: 300 | image_tag: class: 'srp-cobrand-school', alt: school_name, loading: 'eager', widths: '150, 300' }}
+        {{ section.settings.school_logo | image_url: width: 1000 | image_tag: class: 'srp-cobrand-school', alt: school_name, loading: 'eager', widths: '300, 500, 700, 1000', sizes: '(max-width: 749px) 90vw, 440px' }}
         <p class="srp-cobrand-text">
           <span class="srp-cobrand-brand">neOwn</span>
           <span class="srp-cobrand-x" aria-hidden="true">&times;</span>
@@ -376,8 +376,11 @@
 
   .srp-cobrand-school {
     display: block;
-    width: auto;
-    height: 104px;
+    width: 100%;
+    max-width: 440px;
+    height: auto;
+    max-height: 104px;
+    object-fit: contain;
     margin: 0 auto;
   }
 
@@ -672,7 +675,7 @@
     }
 
     .srp-cobrand-school {
-      height: 88px;
+      max-height: 88px;
     }
 
     .srp-cobrand-text {
