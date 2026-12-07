@@ -298,7 +298,7 @@
             "school": "Rustomjee Cambridge International School (Thane)",
             "workshop": "26 Nov 2026",
             "closes": "29 Nov 2026",
-            "deadline": "10 Dec 2026"
+            "deadline": "12 Dec 2026"
           }
         },
         "nyvc_dates_2": {
@@ -307,17 +307,34 @@
             "school": "Veer Bhagat Singh International School (Malad)",
             "workshop": "30 Nov 2026",
             "closes": "3 Dec 2026",
-            "deadline": "15 Dec 2026"
+            "deadline": "17 Dec 2026"
           }
         },
         "nyvc_dates_3": {
           "type": "school",
-          "disabled": true,
           "settings": {
-            "school": "[School name]",
-            "workshop": "[Date]",
-            "closes": "[Date]",
-            "deadline": "[Date]"
+            "school": "S M Shetty High School (CBSE)",
+            "workshop": "3 Dec 2026",
+            "closes": "6 Dec 2026",
+            "deadline": "18 Dec 2026"
+          }
+        },
+        "school_MgdkgQ": {
+          "type": "school",
+          "settings": {
+            "school": "A M Naik School (Powai)",
+            "workshop": "4 Dec 2026",
+            "closes": "7 Dec 2026",
+            "deadline": "18 Dec 2026"
+          }
+        },
+        "school_dyCDqN": {
+          "type": "school",
+          "settings": {
+            "school": "St. Pius X International School (Mulund)",
+            "workshop": "4 Dec 2026",
+            "closes": "7 Dec 2026",
+            "deadline": "18 Dec 2026"
           }
         },
         "nyvc_dates_4": {
@@ -335,6 +352,8 @@
         "nyvc_dates_1",
         "nyvc_dates_2",
         "nyvc_dates_3",
+        "school_MgdkgQ",
+        "school_dyCDqN",
         "nyvc_dates_4"
       ],
       "settings": {
@@ -344,7 +363,7 @@
         "col_workshop": "Workshop date",
         "col_closes": "Registration closes",
         "col_deadline": "Video submission deadline",
-        "note": "Registration closes three days after your school’s workshop. Please refer to the table above for your deadlines."
+        "note": "<strong>Registration </strong>closes three days after your school’s workshop. Please refer to the table above for your deadlines. <strong>Video Submission</strong> deadlines are based on date of book delivery to respective schools.&nbsp;"
       }
     },
     "nyvc_prompts": {
@@ -641,7 +660,7 @@
         "script_url": "https://script.google.com/macros/s/AKfycbykkd-ZpmRocuepRgZaENvEW6HUvx90nEM4j5HTsstk1ZdyCBKcqfnJ2lLgP4YRrxs/exec",
         "thank_you_url": "https://neown.in/pages/nyvc-thank-you",
         "sheet_tab": "main",
-        "schools": "Rustomjee Cambridge International School (Thane)\nVeer Bhagat Singh International School (Malad)",
+        "schools": "Rustomjee Cambridge International School (Thane)\nVeer Bhagat Singh International School (Malad)\nS M Shetty High School (CBSE)\nA M Naik School (Powai)\nSt. Pius X International School (Mulund)",
         "standards": "Standard 3, Standard 4, Standard 5, Standard 6, Standard 7, Standard 8",
         "title": "Register for the neOwn Young Voices Championship",
         "step1_label": "Enter Details",
