@@ -3,8 +3,9 @@
  * same Apps Script project as nyvc-registration.gs and nyvc-confirmation-email.gs (it uses their helpers);
  * it doesn't change how registrations, uploads, orders or the registration email work.
  *
- * Covers both NYVC and NYVC Open Category: every upload lands in the "Video Submissions" tab, and the
- * parent's email is found by Registration ID in either registration tab.
+ * Covers the NYVC tab only: every upload lands in the "Video Submissions" tab, and the parent's email
+ * is found by Registration ID in the NYVC tab. Uploads of NYVC Open Category children are left to
+ * nyvc-open-emails.gs (their own email, no books to return).
  *
  * Every 10 minutes it looks at the latest upload of each child (Latest = Yes) and emails the parent from
  * EMAIL_FROM (default contact@neown.in). One email per child: a re-upload doesn't send another
@@ -72,7 +73,7 @@ function sendTestVideoEmail() {
   var sheet = submissionsSheet_(), map = videoEmailMap_(sheet);
   var ctx = videoEmailContext_();
   if (ctx.error) throw new Error(ctx.error);
-  var rows = regRows_(sheet, map).filter(function (x) { return x['Latest'] === 'Yes' && ctx.regs[String(x['Registration ID'])]; }).reverse();
+  var rows = regRows_(sheet, map).filter(function (x) { return x['Latest'] === 'Yes' && ctx.regs[String(x['Registration ID'])] && !ctx.open[String(x['Registration ID'])]; }).reverse();
   if (!rows.length) throw new Error('No uploads with a matching registration in the Video Submissions tab yet.');
   var r = null, mail = null;
   for (var i = 0; i < rows.length && !r; i++) {
@@ -111,8 +112,9 @@ function syncVideoEmails_(started) {
     if (r['Latest'] !== 'Yes' || !id) continue;
     if (uploadedAt_(r['Uploaded At (IST)']) < since) continue; // before go-live: left alone
     if (st && st !== 'Waiting for dates') continue;
-    if (emailed[id]) { setVideoEmailCells_(sheet, map, r.__row, 'Already emailed', ''); out.already_emailed++; continue; }
     ctx = ctx || videoEmailContext_();
+    if (ctx.open[id]) continue; // Open Category child: nyvc-open-emails.gs sends that email
+    if (emailed[id]) { setVideoEmailCells_(sheet, map, r.__row, 'Already emailed', ''); out.already_emailed++; continue; }
     var res = sendVideoConfirmation_(sheet, map, r, ctx);
     if (res === 'Sent') emailed[id] = true;
     var key = { 'Sent': 'sent', 'Waiting for dates': 'waiting_for_dates', 'Failed': 'failed', 'No email': 'no_email', 'Not found': 'not_found' }[res];
@@ -126,7 +128,7 @@ function syncVideoEmails_(started) {
 function sendVideoConfirmation_(sheet, map, r, ctx) {
   var st = String(r['Email Status'] || '');
   var reg = ctx.regs[String(r['Registration ID'])];
-  if (!reg) return setVideoEmailCells_(sheet, map, r.__row, 'Not found', 'Registration ID is not in the NYVC or NYVC Open Category tab.');
+  if (!reg) return setVideoEmailCells_(sheet, map, r.__row, 'Not found', 'Registration ID is not in the NYVC tab.');
   var to = String(reg['Email'] || '').trim();
   if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(to)) return setVideoEmailCells_(sheet, map, r.__row, 'No email', 'No valid email address in the registration row.');
   var mail = buildVideoEmail_(r, reg, ctx);
@@ -152,9 +154,9 @@ function setVideoEmailCells_(sheet, map, rowNo, status, error, at) {
   return status;
 }
 
-/** Shared per run: the sender, registrations by ID (both tabs) and each school's return date. */
+/** Shared per run: the sender, NYVC registrations by ID, Open Category IDs (skipped) and each school's return date. */
 function videoEmailContext_() {
-  var ctx = { from: '', error: '', regs: {}, returns: returnDates_() };
+  var ctx = { from: '', error: '', regs: {}, open: {}, returns: returnDates_() };
   var want = (PropertiesService.getScriptProperties().getProperty('EMAIL_FROM') || 'contact@neown.in').trim().toLowerCase();
   var me = String(Session.getEffectiveUser().getEmail() || '').toLowerCase();
   if (want !== me) {
@@ -162,11 +164,14 @@ function videoEmailContext_() {
     if (aliases.indexOf(want) === -1) ctx.error = want + ' is not a "Send mail as" address in the Gmail of ' + me + '. Add it there (Gmail → Settings → Accounts) or run the script from ' + want + '.';
     else ctx.from = want;
   }
-  allSheets_().forEach(function (sheet) {
-    regRows_(sheet, regMap_(sheet)).forEach(function (r) {
-      var id = String(r['Registration ID'] || '');
-      if (id && !ctx.regs[id]) ctx.regs[id] = r;
-    });
+  var main = sheet_('main'), open = sheet_('open');
+  regRows_(main, regMap_(main)).forEach(function (r) {
+    var id = String(r['Registration ID'] || '');
+    if (id && !ctx.regs[id]) ctx.regs[id] = r;
+  });
+  regRows_(open, regMap_(open)).forEach(function (r) {
+    var id = String(r['Registration ID'] || '');
+    if (id && !ctx.regs[id]) ctx.open[id] = true;
   });
   return ctx;
 }

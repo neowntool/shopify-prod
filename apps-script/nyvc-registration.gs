@@ -3,7 +3,8 @@
  *
  * Runs as a Google Apps Script web app bound to the registrations Google Sheet.
  * Two registration tabs, same columns: "NYVC" (main page) and "NYVC Open Category" (open category page).
- * The form's "Sheet tab" setting decides which one a registration goes to; orders are made from both.
+ * The form's "Sheet tab" setting decides which one a registration goes to. neOwn orders are made from
+ * the NYVC tab only: Open Category is registration for taking part, with no neOwn order.
  *  - send_otp: sends a 6-digit OTP to the parent's phone through MSG91.
  *  - resend_otp: asks MSG91 to resend it.
  *  - register: verifies the OTP with MSG91 and, only if it is correct, appends the
@@ -13,10 +14,10 @@
  *    and each upload is logged in the "Video Submissions" tab.
  *  - "Video Deadlines" tab (made on first use): the team sets each school's last date for videos
  *    there, and its "Registration Close Date": after that date the school can't register any more.
- *  - neOwn orders: each registration becomes an order through ORDER_API_URL (see "neOwn orders").
+ *  - neOwn orders: each NYVC-tab registration becomes an order through ORDER_API_URL (see "neOwn orders").
  *  - Open Category fee (see "Open Category payment"): when OPEN_CATEGORY_FEE is set, an Open Category
- *    registration is saved as Payment Pending after the OTP and pays through Razorpay; only paid rows
- *    become neOwn orders (and so get the confirmation email).
+ *    registration is saved as Payment Pending after the OTP and pays through Razorpay. Paid rows are
+ *    registered (no neOwn order); nyvc-open-emails.gs sends their registration and video emails.
  *
  * Setup (once):
  *  1. Open the sheet → Extensions → Apps Script, paste this file, save.
@@ -205,7 +206,7 @@ function register_(body) {
     lock.releaseLock();
   }
   if (fee) return paymentFor_(body.tab, id);
-  sendNewOrder_(rowNo, body.tab); // create the neOwn order now; the 10-minute timer retries if this fails
+  sendNewOrder_(rowNo, body.tab); // NYVC tab: create the neOwn order now; the 10-minute timer retries if this fails
   return { ok: true, id: id };
 }
 
@@ -548,7 +549,9 @@ function closedMessage_(kids, deadlines) {
   var schools = {};
   kids.forEach(function (k) { schools[k.school] = deadlineFor_(k.school, deadlines).label; });
   var names = Object.keys(schools);
-  var msg = names.length === 1
+  var msg = names.length === 1 && normName_(names[0]) === 'all schools' // Open Category
+    ? 'Video submission is closed. The last date was ' + schools[names[0]] + '.'
+    : names.length === 1
     ? 'Video submission is closed for ' + names[0] + '. The last date was ' + schools[names[0]] + '.'
     : 'Video submission is closed for ' + names.map(function (n) { return n + ' (last date ' + schools[n] + ')'; }).join(' and ') + '.';
   return { ok: false, error: 'submission_closed', message: msg };
@@ -690,7 +693,7 @@ function syncOrders_(max) {
   var started = Date.now(), sent = 0, failed = 0, checked = 0, waiting = 0;
   try {
     var stale = Date.now() - 10 * 60 * 1000;
-    var sheets = allSheets_();
+    var sheets = [sheet_('main')]; // Open Category registrations never become neOwn orders
     for (var t = 0; t < sheets.length && sent + failed < max; t++) {
     var sheet = sheets[t];
     var map = regMap_(sheet);
@@ -711,7 +714,6 @@ function syncOrders_(max) {
         continue;
       }
       if (status === 'Check' || status === 'Skip') continue; // Skip: the team marked it (test or duplicate row)
-      if (unpaid_(r)) continue; // Open Category fee not paid yet
       if (status === 'Sent' && env === api.env) continue;
       if (status === 'Failed' && env === api.env && attempts >= ORDER_MAX_ATTEMPTS) continue;
       var gender = genderOf_(r['Gender']);
@@ -799,8 +801,10 @@ function dobIso_(v) {
   return m ? m[3] + '-' + ('0' + m[2]).slice(-2) + '-' + ('0' + m[1]).slice(-2) : '';
 }
 
-/** Called right after a registration is saved: sends it at once (any failure is retried by the timer). */
+/** Called right after an NYVC-tab registration is saved: sends it at once (any failure is retried by the timer).
+ *  Open Category rows never get an order. */
 function sendNewOrder_(rowNo, tab) {
+  if (String(tab || '') === 'open') return;
   try {
     var api = orderApi_();
     if (!api) return;
@@ -811,7 +815,7 @@ function sendNewOrder_(rowNo, tab) {
       var map = regMap_(sheet);
       var r = rowObj_(sheet.getRange(rowNo, 1, 1, map.__width).getValues()[0], map);
       r.__row = rowNo;
-      if (r['Order Status'] || unpaid_(r)) return;
+      if (r['Order Status']) return;
       var gender = genderOf_(r['Gender']);
       if (!gender) return;
       sendOrder_(api, sheet, map, r, gender, 0);
@@ -832,12 +836,12 @@ function sendNewOrder_(rowNo, tab) {
  *                        pay; everyone else registers free as before. Remove it to charge everyone.
  * After the OTP the row is saved with Payment Status "Pending" and a Razorpay order is made for the fee.
  * The form opens Razorpay Checkout; when it says paid, payment_verify checks Razorpay's signature and
- * marks the row "Paid" (with Payment ID and time), and only then the neOwn order is created (which also
- * sends the confirmation email). If the parent closes the page after paying, the payment timer
+ * marks the row "Paid" (with Payment ID and time): the child is registered. No neOwn order is made;
+ * nyvc-open-emails.gs emails Paid rows. If the parent closes the page after paying, the payment timer
  * (startPaymentSync) asks Razorpay about Pending rows every 5 minutes and marks them Paid.
- * Test keys mark rows "Paid (test)" with Order Status "Skip": no neOwn order, no email.
- * A Pending parent can come back and pay later; they aren't "already registered" until paid, can't
- * upload a video and get no order. Pending rows that never pay stay Pending (follow up or delete them).
+ * Test keys mark rows "Paid (test)": no email.
+ * A Pending parent can come back and pay later; they aren't "already registered" until paid and can't
+ * upload a video. Pending rows that never pay stay Pending (follow up or delete them).
  */
 
 var PAY_COLUMNS = ['Payment Status', 'Payment Amount (₹)', 'Payment Order ID', 'Payment ID', 'Paid At (IST)'];
@@ -909,7 +913,7 @@ function paymentFor_(tab, id) {
       var o = razorpay_('get', '/orders/' + encodeURIComponent(orderId));
       if (o.code === 200 && o.body.status === 'paid') {
         var got = capturedPayment_(orderId);
-        if (got) { markPaid_(sheet, map, r.__row, got.id, k.test); lock.releaseLock(); lock = null; sendNewOrder_(r.__row, tab); return { ok: true, id: id, paid: true }; }
+        if (got) { markPaid_(sheet, map, r.__row, got.id, k.test); return { ok: true, id: id, paid: true }; }
       }
       if (!(o.code === 200 && o.body.amount === fee * 100 && o.body.status !== 'paid')) orderId = '';
     }
@@ -938,7 +942,7 @@ function paymentFor_(tab, id) {
   }
 }
 
-/** Checkout said paid: check Razorpay's signature, mark the row Paid, then create the neOwn order. */
+/** Checkout said paid: check Razorpay's signature and mark the row Paid. */
 function paymentVerify_(body) {
   var id = clean_(body.id, 40), orderId = clean_(body.razorpay_order_id, 60), payId = clean_(body.razorpay_payment_id, 60);
   var sig = String(body.razorpay_signature || '').toLowerCase().replace(/[^0-9a-f]/g, '');
@@ -948,22 +952,18 @@ function paymentVerify_(body) {
   if (expect !== sig) return { ok: false, error: 'payment_unverified', message: 'We could not confirm this payment. If money was taken, please WhatsApp us on +91 93244 55972 with your Registration ID ' + id + '.' };
   var lock = LockService.getScriptLock();
   lock.waitLock(20000);
-  var rowNo;
   try {
     var sheet = sheet_(body.tab), map = payMap_(sheet), r = rowById_(sheet, map, id);
     if (!r || String(r['Payment Order ID'] || '') !== orderId) return { ok: false, error: 'payment_unverified', message: 'We could not match this payment to your registration. Please WhatsApp us on +91 93244 55972 with your Registration ID ' + id + '.' };
     if (unpaid_(r)) markPaid_(sheet, map, r.__row, payId, k.test);
-    rowNo = r.__row;
   } finally {
     lock.releaseLock();
   }
-  sendNewOrder_(rowNo, body.tab);
   return { ok: true, id: id };
 }
 
 function markPaid_(sheet, map, rowNo, paymentId, test) {
   var v = { 'Payment Status': test ? 'Paid (test)' : 'Paid', 'Payment ID': paymentId, 'Paid At (IST)': new Date() };
-  if (test) { v['Order Status'] = 'Skip'; v['Order Error'] = 'Test payment (Razorpay test keys): no neOwn order.'; }
   setOrderCells_(sheet, map, rowNo, v);
   SpreadsheetApp.flush();
 }
@@ -1005,7 +1005,6 @@ function paymentSyncTick() {
       lock.releaseLock();
     }
   }
-  paid.forEach(function (rowNo) { sendNewOrder_(rowNo, 'open'); });
   if (paid.length) console.log('Marked paid: ' + paid.length);
 }
 
