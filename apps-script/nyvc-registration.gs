@@ -38,17 +38,21 @@
  * URL stays the same.
  */
 
+/** Registration columns of both tabs. The order columns are added to the NYVC tab only (by the order
+ *  code), so the Open Category tab never gets them back. Columns are found by heading, so they can be
+ *  in any order and a tab may have extra ones. */
 var COLUMNS = [
   'Submitted At (IST)', 'Registration ID', 'Child Name', 'Date of Birth', 'Age (years)', 'Gender',
   'School', 'Standard', 'Division / Section', 'Parent / Guardian Name', 'Email', 'Phone',
-  'Phone Verified', 'Page', 'UTM Source', 'UTM Medium', 'UTM Campaign',
-  'Order Status', 'Order No', 'Order Env', 'Order Synced At (IST)', 'Order Error', 'Order Attempts'
+  'Phone Verified', 'Page', 'UTM Source', 'UTM Medium', 'UTM Campaign'
 ];
+var ORDER_COLUMNS = ['Order Status', 'Order No', 'Order Env', 'Order Synced At (IST)', 'Order Error', 'Order Attempts'];
 
 /** Run once from the editor (select "setup" → Run): approves Drive access and makes the
  *  "Video Deadlines" and "Video Submissions" tabs and the "NYVC Videos" Drive folder. */
 function setup() {
   allSheets_().forEach(function (s) { regMap_(s); });
+  orderMap_(sheet_('main'));
   deadlines_();
   submissionsSheet_();
   console.log('Videos folder: ' + rootFolder_().getUrl());
@@ -696,7 +700,7 @@ function syncOrders_(max) {
     var sheets = [sheet_('main')]; // Open Category registrations never become neOwn orders
     for (var t = 0; t < sheets.length && sent + failed < max; t++) {
     var sheet = sheets[t];
-    var map = regMap_(sheet);
+    var map = orderMap_(sheet);
     var rows = regRows_(sheet, map);
     for (var i = 0; i < rows.length && sent + failed < max; i++) {
       if (Date.now() - started > 5 * 60 * 1000) break; // stay inside Apps Script's 6-minute limit
@@ -812,7 +816,7 @@ function sendNewOrder_(rowNo, tab) {
     if (!lock.tryLock(3000)) return; // a sync run is busy; the timer will pick it up
     try {
       var sheet = sheet_(tab);
-      var map = regMap_(sheet);
+      var map = orderMap_(sheet);
       var r = rowObj_(sheet.getRange(rowNo, 1, 1, map.__width).getValues()[0], map);
       r.__row = rowNo;
       if (r['Order Status']) return;
@@ -1054,6 +1058,8 @@ function regRows_(sheet, map) {
 }
 
 function regMap_(sheet) { return headerMap_(sheet, COLUMNS); }
+/** NYVC tab only: registration + order columns. */
+function orderMap_(sheet) { return headerMap_(sheet, COLUMNS.concat(ORDER_COLUMNS)); }
 
 /* ---------- Helpers ---------- */
 
