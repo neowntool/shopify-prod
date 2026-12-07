@@ -14,6 +14,9 @@
  *  - "Video Deadlines" tab (made on first use): the team sets each school's last date for videos
  *    there, and its "Registration Close Date": after that date the school can't register any more.
  *  - neOwn orders: each registration becomes an order through ORDER_API_URL (see "neOwn orders").
+ *  - Open Category fee (see "Open Category payment"): when OPEN_CATEGORY_FEE is set, an Open Category
+ *    registration is saved as Payment Pending after the OTP and pays through Razorpay; only paid rows
+ *    become neOwn orders (and so get the confirmation email).
  *
  * Setup (once):
  *  1. Open the sheet → Extensions → Apps Script, paste this file, save.
@@ -66,6 +69,8 @@ function doPost(e) {
       case 'send_otp': return json_(sendOtp_(body));
       case 'resend_otp': return json_(resendOtp_(body));
       case 'register': return json_(register_(body));
+      case 'payment_start': return json_(paymentStart_(body));
+      case 'payment_verify': return json_(paymentVerify_(body));
       case 'upload_lookup': return json_(uploadLookup_(body));
       case 'upload_verify': return json_(uploadVerify_(body));
       case 'upload_start': return json_(uploadStart_(body));
@@ -168,27 +173,38 @@ function register_(body) {
   if (limit) return limit;
   if (!verifyOtp_(data.phone, otp)) return { ok: false, error: 'wrong_otp', message: 'That OTP is incorrect or has expired. Please check and try again.' };
 
+  var fee = openFee_(body.tab, body);
   var lock = LockService.getScriptLock();
   lock.waitLock(20000);
   try {
     var sheet = sheet_(body.tab);
-    if (data.id && findById_(sheet, data.id)) return { ok: true, id: data.id }; // same browser retrying a save that worked
+    var map = fee ? payMap_(sheet) : regMap_(sheet);
+    var mine = data.id ? rowById_(sheet, map, data.id) : null;
+    if (mine && !unpaid_(mine)) return { ok: true, id: data.id }; // same browser retrying a save that worked
     if (findExisting_(sheet, data)) return alreadyRegistered_(data.childName);
+    var pending = fee ? (mine || findPending_(sheet, map, data)) : null;
 
-    var id = data.id || ('NYVC-' + Utilities.getUuid().slice(0, 8).toUpperCase());
+    var id = pending ? String(pending['Registration ID']) : (data.id || ('NYVC-' + Utilities.getUuid().slice(0, 8).toUpperCase()));
     var now = Utilities.formatDate(new Date(), 'Asia/Kolkata', 'yyyy-MM-dd HH:mm:ss');
-    var map = regMap_(sheet);
-    sheet.appendRow(rowArray_({
+    var row = {
       'Submitted At (IST)': now, 'Registration ID': id, 'Child Name': data.childName, 'Date of Birth': data.dob,
       'Age (years)': ageFromDob_(data.dob), 'Gender': data.gender === 'male' ? 'Male' : 'Female',
       'School': data.school, 'Standard': data.standard, 'Division / Section': data.division,
       'Parent / Guardian Name': data.parentName, 'Email': data.email, 'Phone': data.phone, 'Phone Verified': 'Yes',
       'Page': data.page, 'UTM Source': data.utmSource, 'UTM Medium': data.utmMedium, 'UTM Campaign': data.utmCampaign
-    }, map));
-    var rowNo = sheet.getLastRow();
+    };
+    if (fee) { row['Payment Status'] = 'Pending'; row['Payment Amount (₹)'] = fee; }
+    if (pending) { // came back to pay: keep the same row and ID, with the details just entered
+      delete row['Submitted At (IST)'];
+      setOrderCells_(sheet, map, pending.__row, row);
+    } else {
+      sheet.appendRow(rowArray_(row, map));
+    }
+    var rowNo = pending ? pending.__row : sheet.getLastRow();
   } finally {
     lock.releaseLock();
   }
+  if (fee) return paymentFor_(body.tab, id);
   sendNewOrder_(rowNo, body.tab); // create the neOwn order now; the 10-minute timer retries if this fails
   return { ok: true, id: id };
 }
@@ -211,7 +227,7 @@ function validate_(d) {
 function findExisting_(sheet, d) {
   var child = normName_(d.childName);
   var hit = regRows_(sheet, regMap_(sheet)).filter(function (r) {
-    return String(r['Phone']).replace(/\D/g, '').slice(-10) === d.phone && normName_(r['Child Name']) === child;
+    return String(r['Phone']).replace(/\D/g, '').slice(-10) === d.phone && normName_(r['Child Name']) === child && !unpaid_(r);
   })[0];
   return hit ? String(hit['Registration ID']) : null;
 }
@@ -443,6 +459,7 @@ function registrationsByPhone_(mobile) {
   var seen = {}, out = [];
   allSheets_().forEach(function (sheet) { regRows_(sheet, regMap_(sheet)).forEach(function (r) {
     if (String(r['Phone']).replace(/\D/g, '').slice(-10) !== mobile) return;
+    if (unpaid_(r)) return; // Open Category fee not paid: not registered yet
     var id = String(r['Registration ID'] || '');
     var key = normName_(r['Child Name']);
     if (!id || seen[key]) return; // same child registered twice: keep the first
@@ -694,6 +711,7 @@ function syncOrders_(max) {
         continue;
       }
       if (status === 'Check' || status === 'Skip') continue; // Skip: the team marked it (test or duplicate row)
+      if (unpaid_(r)) continue; // Open Category fee not paid yet
       if (status === 'Sent' && env === api.env) continue;
       if (status === 'Failed' && env === api.env && attempts >= ORDER_MAX_ATTEMPTS) continue;
       var gender = genderOf_(r['Gender']);
@@ -793,7 +811,7 @@ function sendNewOrder_(rowNo, tab) {
       var map = regMap_(sheet);
       var r = rowObj_(sheet.getRange(rowNo, 1, 1, map.__width).getValues()[0], map);
       r.__row = rowNo;
-      if (r['Order Status']) return;
+      if (r['Order Status'] || unpaid_(r)) return;
       var gender = genderOf_(r['Gender']);
       if (!gender) return;
       sendOrder_(api, sheet, map, r, gender, 0);
@@ -803,6 +821,192 @@ function sendNewOrder_(rowNo, tab) {
   } catch (e) {
     console.error('sendNewOrder_ failed: ' + (e && e.stack || e));
   }
+}
+
+/* ---------- Open Category payment ----------
+ * Script Properties:
+ *   OPEN_CATEGORY_FEE    the fee in rupees (e.g. 199). Blank or 0 = Open Category stays free.
+ *   RAZORPAY_KEY_ID      Razorpay API key ID (rzp_test_… while testing, rzp_live_… when live)
+ *   RAZORPAY_KEY_SECRET  its secret. Never put either in the theme or in chat.
+ *   OPEN_CATEGORY_FEE_ONLY_TEST  "on" while testing: only visits with ?nyvc_pay_test=1 in the page link
+ *                        pay; everyone else registers free as before. Remove it to charge everyone.
+ * After the OTP the row is saved with Payment Status "Pending" and a Razorpay order is made for the fee.
+ * The form opens Razorpay Checkout; when it says paid, payment_verify checks Razorpay's signature and
+ * marks the row "Paid" (with Payment ID and time), and only then the neOwn order is created (which also
+ * sends the confirmation email). If the parent closes the page after paying, the payment timer
+ * (startPaymentSync) asks Razorpay about Pending rows every 5 minutes and marks them Paid.
+ * Test keys mark rows "Paid (test)" with Order Status "Skip": no neOwn order, no email.
+ * A Pending parent can come back and pay later; they aren't "already registered" until paid, can't
+ * upload a video and get no order. Pending rows that never pay stay Pending (follow up or delete them).
+ */
+
+var PAY_COLUMNS = ['Payment Status', 'Payment Amount (₹)', 'Payment Order ID', 'Payment ID', 'Paid At (IST)'];
+
+function payMap_(sheet) { return headerMap_(sheet, COLUMNS.concat(PAY_COLUMNS)); }
+function unpaid_(r) { return String(r['Payment Status'] || '').trim() === 'Pending'; }
+
+/** OPEN_CATEGORY_FEE in rupees, or 0. */
+function feeAmount_() {
+  var n = Number(PropertiesService.getScriptProperties().getProperty('OPEN_CATEGORY_FEE') || 0);
+  return n > 0 ? Math.round(n) : 0;
+}
+
+/** Fee for a new registration: Open Category tab only; while OPEN_CATEGORY_FEE_ONLY_TEST is on, only test visits. */
+function openFee_(tab, body) {
+  if (String(tab || '') !== 'open') return 0;
+  var testOnly = String(PropertiesService.getScriptProperties().getProperty('OPEN_CATEGORY_FEE_ONLY_TEST') || '').trim().toLowerCase() === 'on';
+  if (testOnly && !(body && body.pay_test === true)) return 0;
+  return feeAmount_();
+}
+
+function razorpayKeys_() {
+  var p = PropertiesService.getScriptProperties();
+  var id = String(p.getProperty('RAZORPAY_KEY_ID') || '').trim(), secret = String(p.getProperty('RAZORPAY_KEY_SECRET') || '').trim();
+  if (!id || !secret) throw new Error('RAZORPAY_KEY_ID / RAZORPAY_KEY_SECRET script properties are not set');
+  return { id: id, secret: secret, test: /^rzp_test_/.test(id) };
+}
+
+function razorpay_(method, path, payload) {
+  var k = razorpayKeys_();
+  var opts = { method: method, muteHttpExceptions: true, headers: { Authorization: 'Basic ' + Utilities.base64Encode(k.id + ':' + k.secret) } };
+  if (payload) { opts.contentType = 'application/json'; opts.payload = JSON.stringify(payload); }
+  var res = UrlFetchApp.fetch('https://api.razorpay.com/v1' + path, opts);
+  var body = {};
+  try { body = JSON.parse(res.getContentText()); } catch (e) {}
+  return { code: res.getResponseCode(), body: body };
+}
+
+function rowById_(sheet, map, id) {
+  id = String(id || '');
+  if (!id) return null;
+  return regRows_(sheet, map).filter(function (r) { return String(r['Registration ID']) === id; })[0] || null;
+}
+
+function findPending_(sheet, map, d) {
+  var child = normName_(d.childName);
+  return regRows_(sheet, map).filter(function (r) {
+    return unpaid_(r) && String(r['Phone']).replace(/\D/g, '').slice(-10) === d.phone && normName_(r['Child Name']) === child;
+  })[0] || null;
+}
+
+/** Retry from the form (the parent closed Razorpay): a new checkout for the same Pending row. */
+function paymentStart_(body) {
+  if (String(body.tab) !== 'open' || !feeAmount_()) return { ok: false, error: 'bad_request', message: 'Something went wrong. Please try again.' };
+  return paymentFor_(body.tab, clean_(body.id, 40));
+}
+
+/** Razorpay order for a Pending row (reused while unpaid). Returns what Checkout needs, or paid: true. */
+function paymentFor_(tab, id) {
+  var fee = feeAmount_(), k = razorpayKeys_();
+  var lock = LockService.getScriptLock();
+  lock.waitLock(20000);
+  try {
+    var sheet = sheet_(tab), map = payMap_(sheet), r = rowById_(sheet, map, id);
+    if (!r) return { ok: false, error: 'not_found', message: 'We could not find this registration. Please fill the form again.' };
+    if (!unpaid_(r)) return { ok: true, id: id, paid: true };
+    var orderId = String(r['Payment Order ID'] || '');
+    if (orderId) {
+      var o = razorpay_('get', '/orders/' + encodeURIComponent(orderId));
+      if (o.code === 200 && o.body.status === 'paid') {
+        var got = capturedPayment_(orderId);
+        if (got) { markPaid_(sheet, map, r.__row, got.id, k.test); lock.releaseLock(); lock = null; sendNewOrder_(r.__row, tab); return { ok: true, id: id, paid: true }; }
+      }
+      if (!(o.code === 200 && o.body.amount === fee * 100 && o.body.status !== 'paid')) orderId = '';
+    }
+    if (!orderId) {
+      var res = razorpay_('post', '/orders', {
+        amount: fee * 100, currency: 'INR', receipt: id.slice(0, 40),
+        notes: { registration_id: id, child_name: String(r['Child Name'] || '').slice(0, 250), school: String(r['School'] || '').slice(0, 250), category: 'NYVC Open Category' }
+      });
+      if (res.code !== 200 || !res.body.id) {
+        console.error('Razorpay order failed: HTTP ' + res.code + ' ' + JSON.stringify(res.body).slice(0, 300));
+        return { ok: false, error: 'payment_unavailable', message: 'We could not start the payment. Please try again in a minute.' };
+      }
+      orderId = res.body.id;
+      setOrderCells_(sheet, map, r.__row, { 'Payment Order ID': orderId, 'Payment Amount (₹)': fee });
+    }
+    return {
+      ok: true, id: id,
+      pay: {
+        key: k.id, order_id: orderId, amount: fee * 100, currency: 'INR',
+        name: String(r['Parent / Guardian Name'] || ''), email: String(r['Email'] || ''), contact: String(r['Phone'] || '').replace(/\D/g, '').slice(-10),
+        child_name: String(r['Child Name'] || '')
+      }
+    };
+  } finally {
+    if (lock) lock.releaseLock();
+  }
+}
+
+/** Checkout said paid: check Razorpay's signature, mark the row Paid, then create the neOwn order. */
+function paymentVerify_(body) {
+  var id = clean_(body.id, 40), orderId = clean_(body.razorpay_order_id, 60), payId = clean_(body.razorpay_payment_id, 60);
+  var sig = String(body.razorpay_signature || '').toLowerCase().replace(/[^0-9a-f]/g, '');
+  if (String(body.tab) !== 'open' || !feeAmount_() || !id || !orderId || !payId || !sig) return { ok: false, error: 'bad_request', message: 'Something went wrong. Please try again.' };
+  var k = razorpayKeys_();
+  var expect = Utilities.computeHmacSha256Signature(orderId + '|' + payId, k.secret).map(function (b) { return ('0' + (b & 255).toString(16)).slice(-2); }).join('');
+  if (expect !== sig) return { ok: false, error: 'payment_unverified', message: 'We could not confirm this payment. If money was taken, please WhatsApp us on +91 93244 55972 with your Registration ID ' + id + '.' };
+  var lock = LockService.getScriptLock();
+  lock.waitLock(20000);
+  var rowNo;
+  try {
+    var sheet = sheet_(body.tab), map = payMap_(sheet), r = rowById_(sheet, map, id);
+    if (!r || String(r['Payment Order ID'] || '') !== orderId) return { ok: false, error: 'payment_unverified', message: 'We could not match this payment to your registration. Please WhatsApp us on +91 93244 55972 with your Registration ID ' + id + '.' };
+    if (unpaid_(r)) markPaid_(sheet, map, r.__row, payId, k.test);
+    rowNo = r.__row;
+  } finally {
+    lock.releaseLock();
+  }
+  sendNewOrder_(rowNo, body.tab);
+  return { ok: true, id: id };
+}
+
+function markPaid_(sheet, map, rowNo, paymentId, test) {
+  var v = { 'Payment Status': test ? 'Paid (test)' : 'Paid', 'Payment ID': paymentId, 'Paid At (IST)': new Date() };
+  if (test) { v['Order Status'] = 'Skip'; v['Order Error'] = 'Test payment (Razorpay test keys): no neOwn order.'; }
+  setOrderCells_(sheet, map, rowNo, v);
+  SpreadsheetApp.flush();
+}
+
+/** The captured payment of a Razorpay order, or null. */
+function capturedPayment_(orderId) {
+  var res = razorpay_('get', '/orders/' + encodeURIComponent(orderId) + '/payments');
+  if (res.code !== 200) return null;
+  return (res.body.items || []).filter(function (p) { return p.status === 'captured'; })[0] || null;
+}
+
+/** Run once from the editor: every 5 minutes, mark Pending rows Paid when Razorpay has their payment. */
+function startPaymentSync() {
+  stopPaymentSync();
+  ScriptApp.newTrigger('paymentSyncTick').timeBased().everyMinutes(5).create();
+  console.log('Payment check runs every 5 minutes.');
+}
+function stopPaymentSync() {
+  ScriptApp.getProjectTriggers().forEach(function (t) { if (t.getHandlerFunction() === 'paymentSyncTick') ScriptApp.deleteTrigger(t); });
+}
+/** Also runnable from the editor to check now. */
+function paymentSyncTick() {
+  if (!feeAmount_()) return;
+  var k = razorpayKeys_(), started = Date.now(), paid = [];
+  var sheet = sheet_('open'), map = payMap_(sheet);
+  var rows = regRows_(sheet, map);
+  for (var i = 0; i < rows.length; i++) {
+    if (Date.now() - started > 4 * 60 * 1000) break;
+    var r = rows[i], orderId = String(r['Payment Order ID'] || '');
+    if (!unpaid_(r) || !orderId) continue;
+    var got = capturedPayment_(orderId);
+    if (!got) continue;
+    var lock = LockService.getScriptLock();
+    lock.waitLock(20000);
+    try {
+      var fresh = rowById_(sheet, map, r['Registration ID']);
+      if (fresh && unpaid_(fresh) && String(fresh['Payment Order ID']) === orderId) { markPaid_(sheet, map, fresh.__row, got.id, k.test); paid.push(fresh.__row); }
+    } finally {
+      lock.releaseLock();
+    }
+  }
+  paid.forEach(function (rowNo) { sendNewOrder_(rowNo, 'open'); });
+  if (paid.length) console.log('Marked paid: ' + paid.length);
 }
 
 /* ---------- Columns by heading ----------

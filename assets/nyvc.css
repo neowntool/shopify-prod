@@ -363,6 +363,7 @@
   .nyvc-root .nyvc-otp-link:disabled { color: #9a9a9a; cursor: default; }
   .nyvc-root .nyvc-otp-ok { margin: -6px 0 0; font-size: 12px; color: #1a8f4c; }
   .nyvc-root .nyvc-otp-ok:empty { display: none; }
+  .nyvc-root .nyvc-reg-fee { margin: 4px 0 -6px; font-size: 13px; font-weight: 700; color: #2b2340; text-align: center; }
   .nyvc-root .nyvc-reg-otp .nyvc-reg-btn { margin-top: 4px; }
   .nyvc-reg-editor-note { margin: 0; padding: 12px 16px; background: #fff7d6; font: 13px/1.4 sans-serif; color: #5c4a00; text-align: center; }
 

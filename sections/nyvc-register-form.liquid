@@ -124,6 +124,7 @@
       </div>
       <p class="nyvc-err nyvc-err--form" data-err="otp" role="alert"></p>
       <p class="nyvc-otp-ok" data-otp-info role="status"></p>
+      {%- if s.fee_note != blank -%}<p class="nyvc-reg-fee">{{ s.fee_note | escape }}</p>{%- endif -%}
       <button type="submit" class="nyvc-reg-btn" disabled>{{ s.otp_button | escape }}</button>
     </form>
   </div>
@@ -151,7 +152,8 @@
     { "type": "text", "id": "step2_label", "label": "Step 2 label", "default": "Verify Phone Number" },
     { "type": "text", "id": "dob_label", "label": "Date of birth label", "default": "Date of Birth" },
     { "type": "text", "id": "details_button", "label": "Details button", "default": "Verify Phone Number" },
-    { "type": "text", "id": "otp_button", "label": "OTP button", "default": "Verify Phone Number" }
+    { "type": "text", "id": "otp_button", "label": "OTP button", "default": "Verify Phone Number" },
+    { "type": "text", "id": "fee_note", "label": "Fee line above the OTP button", "info": "e.g. Registration fee ₹199 (incl. GST). Shown only when filled. The amount charged is set in the Apps Script (OPEN_CATEGORY_FEE), not here." }
   ],
   "presets": [{ "name": "NYVC: Registration form" }]
 }

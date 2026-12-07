@@ -1,5 +1,6 @@
 /* neOwn Young Voices Championship: registration popup (details → OTP → save → thank-you page).
-   Talks to the NYVC Google Apps Script web app; the MSG91 key lives there, never here. */
+   Talks to the NYVC Google Apps Script web app; the MSG91 and Razorpay secrets live there, never here.
+   When the script asks for a fee (Open Category), the OTP step opens Razorpay Checkout before the thank-you page. */
 (function () {
   'use strict';
   var root = document.querySelector('[data-nyvc-reg]');
@@ -21,6 +22,7 @@
   var resendTimer = null;
   var regId = null;
   var STORE = 'nyvc_registration';
+  var payPending = null; // { id } once saved as Payment Pending: the button then reopens the payment
 
   /* ---------- open / close ---------- */
   function open() {
@@ -195,6 +197,7 @@
 
   otpForm.querySelector('[data-edit-phone]').addEventListener('click', function () {
     stopResendTimer();
+    if (payPending) { payPending = null; otpInputs.forEach(function (i) { i.disabled = false; }); busy(otpBtn, false); } // details may change: OTP again
     showStep(1);
     form.elements.phone.focus();
     form.elements.phone.select();
@@ -230,8 +233,9 @@
   otpForm.addEventListener('submit', function (e) {
     e.preventDefault();
     if (otpBtn.disabled && otpValue().length !== 6) return;
-    if (otpValue().length !== 6) { setOtpErr('Enter the 6-digit OTP.'); return; }
     if (otpBtn.getAttribute('aria-busy') === 'true') return;
+    if (payPending) { retryPayment(); return; }
+    if (otpValue().length !== 6) { setOtpErr('Enter the 6-digit OTP.'); return; }
     regId = regId || ('NYVC-' + Date.now().toString(36).toUpperCase() + Math.random().toString(36).slice(2, 6).toUpperCase());
     var data = {};
     fields.forEach(function (f) { data[f] = val(f); });
@@ -249,15 +253,83 @@
         setOtpErr(r.message);
         return;
       }
-      var saved = { id: r.id || regId, child_name: data.child_name, standard: data.standard, school: data.school };
-      try { sessionStorage.setItem(STORE, JSON.stringify(saved)); } catch (err) {}
-      try { localStorage.setItem(STORE, JSON.stringify(saved)); } catch (err) {}
-      try { (window.dataLayer = window.dataLayer || []).push({ event: 'nyvc_registration', nyvc_standard: data.standard }); } catch (err) {}
-      busy(otpBtn, true, 'Verified! Taking you to the next step…');
-      var url = thankYou + (thankYou.indexOf('?') === -1 ? '?' : '&') + 'ref=' + encodeURIComponent(saved.id);
-      location.href = url;
+      if (r.pay) { stopResendTimer(); payPending = { id: r.id }; regId = r.id; openPayment(r.pay, data); return; }
+      done(r.id || regId, data);
     }, function () { busy(otpBtn, false); setOtpErr('Could not connect. Please check your internet and try again.'); });
   });
+
+  function done(id, data) {
+    var saved = { id: id, child_name: data.child_name, standard: data.standard, school: data.school };
+    try { sessionStorage.setItem(STORE, JSON.stringify(saved)); } catch (err) {}
+    try { localStorage.setItem(STORE, JSON.stringify(saved)); } catch (err) {}
+    try { (window.dataLayer = window.dataLayer || []).push({ event: 'nyvc_registration', nyvc_standard: data.standard }); } catch (err) {}
+    busy(otpBtn, true, 'Done! Taking you to the next step…');
+    location.href = thankYou + (thankYou.indexOf('?') === -1 ? '?' : '&') + 'ref=' + encodeURIComponent(id);
+  }
+
+  /* ---------- Open Category fee (Razorpay) ---------- */
+  function formData() { var d = {}; fields.forEach(function (f) { d[f] = val(f); }); return d; }
+  function loadCheckout() {
+    if (window.Razorpay) return Promise.resolve();
+    return new Promise(function (resolve, reject) {
+      var s = document.createElement('script');
+      s.src = 'https://checkout.razorpay.com/v1/checkout.js';
+      s.onload = function () { window.Razorpay ? resolve() : reject(); };
+      s.onerror = reject;
+      document.head.appendChild(s);
+    });
+  }
+  function payAgain(msg) {
+    busy(otpBtn, false);
+    otpBtn.disabled = false;
+    otpInputs.forEach(function (i) { i.disabled = true; });
+    setOtpErr(msg || '');
+  }
+  function openPayment(pay, data) {
+    busy(otpBtn, true, 'Opening payment…');
+    loadCheckout().then(function () {
+      var paid = false;
+      var rzp = new window.Razorpay({
+        key: pay.key, order_id: pay.order_id, amount: pay.amount, currency: pay.currency || 'INR',
+        name: 'neOwn', description: 'Young Voices Championship registration (' + (pay.child_name || data.child_name) + ')',
+        prefill: { name: pay.name || data.parent_name, email: pay.email || data.email, contact: pay.contact || data.phone },
+        notes: { registration_id: payPending.id },
+        theme: { color: '#6730ef' },
+        handler: function (resp) { paid = true; verifyPayment(resp, data, 0); },
+        modal: { ondismiss: function () { if (!paid) payAgain('Payment not completed. Tap the button to pay and finish registering.'); } }
+      });
+      rzp.on('payment.failed', function (resp) {
+        var d = resp && resp.error && resp.error.description;
+        setOtpErr((d ? d + ' ' : '') + 'You can try again in the payment window.');
+      });
+      busy(otpBtn, true, 'Waiting for payment…');
+      rzp.open();
+    }, function () { payAgain('Could not load the payment window. Please check your internet and tap the button again.'); });
+  }
+  function retryPayment() {
+    setOtpErr('');
+    busy(otpBtn, true, 'Opening payment…');
+    call({ action: 'payment_start', id: payPending.id }).then(function (r) {
+      if (!r.ok) { payAgain(r.message); return; }
+      if (r.paid) { done(r.id, formData()); return; }
+      openPayment(r.pay, formData());
+    }, function () { payAgain('Could not connect. Please check your internet and try again.'); });
+  }
+  function verifyPayment(resp, data, attempt) {
+    busy(otpBtn, true, 'Confirming payment…');
+    setOtpErr('');
+    call({
+      action: 'payment_verify', id: payPending.id, razorpay_order_id: resp.razorpay_order_id,
+      razorpay_payment_id: resp.razorpay_payment_id, razorpay_signature: resp.razorpay_signature
+    }).then(function (r) {
+      if (r.ok) { done(r.id || payPending.id, data); return; }
+      busy(otpBtn, true, 'Payment received');
+      setOtpErr(r.message);
+    }, function () {
+      if (attempt < 2) { setTimeout(function () { verifyPayment(resp, data, attempt + 1); }, 2000); return; }
+      done(payPending.id, data); // paid, but we couldn't reach the script: the payment check confirms it within minutes
+    });
+  }
 
   /* Same phone + child name is already in the sheet: say so instead of sending an OTP. */
   function alreadyRegistered(msg) {
@@ -283,6 +355,7 @@
   /* text/plain keeps this a "simple" request, so Apps Script needs no CORS preflight. */
   function call(payload) {
     payload.tab = tab; // which sheet tab: the main NYVC tab or the Open Category tab
+    if (/[?&]nyvc_pay_test=1\b/.test(location.search)) payload.pay_test = true; // see OPEN_CATEGORY_FEE_ONLY_TEST in the script
     var ctrl = window.AbortController ? new AbortController() : null;
     var t = ctrl ? setTimeout(function () { ctrl.abort(); }, 30000) : null;
     return fetch(endpoint, {
