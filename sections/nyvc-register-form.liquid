@@ -50,6 +50,10 @@
       </div>
       <div class="nyvc-field">
         <label for="nyvc-school-{{ section.id }}">School Name <span aria-hidden="true">*</span></label>
+        {%- assign fixed_school = s.fixed_school | strip -%}
+        {%- if fixed_school != blank -%}
+          <input id="nyvc-school-{{ section.id }}" class="nyvc-fixed" name="school" type="text" value="{{ fixed_school | escape }}" readonly tabindex="-1" aria-readonly="true">
+        {%- else -%}
         <div class="nyvc-select">
           <select id="nyvc-school-{{ section.id }}" name="school" required>
             <option value="">Select school</option>
@@ -59,6 +63,7 @@
             {%- endfor -%}
           </select>
         </div>
+        {%- endif -%}
         <p class="nyvc-err" data-err="school"></p>
       </div>
       <div class="nyvc-row nyvc-row--pair">
@@ -145,6 +150,7 @@
     { "type": "url", "id": "thank_you_url", "label": "Thank-you page", "info": "Blank uses /pages/nyvc-thank-you." },
     { "type": "select", "id": "sheet_tab", "label": "Sheet tab", "options": [{ "value": "main", "label": "NYVC" }, { "value": "open", "label": "NYVC Open Category" }], "default": "main", "info": "Which tab of the registrations sheet this page's registrations go to. The \"already registered\" check looks only in this tab." },
     { "type": "textarea", "id": "schools", "label": "Schools (one per line)", "default": "The Cathedral & John Connon School" },
+    { "type": "text", "id": "fixed_school", "label": "Fixed school name", "info": "When filled, the school field shows this name and parents can't change it (the list above is ignored). Use \"All schools\" to match the All schools row in the Video Deadlines tab." },
     { "type": "text", "id": "standards", "label": "Standards (comma separated)", "default": "Standard 3, Standard 4, Standard 5, Standard 6, Standard 7, Standard 8" },
     { "type": "header", "content": "Text" },
     { "type": "text", "id": "title", "label": "Form title (for screen readers)", "default": "Register for the neOwn Young Voices Championship" },

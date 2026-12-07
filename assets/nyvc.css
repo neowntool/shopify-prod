@@ -329,6 +329,7 @@
   .nyvc-root .nyvc-field input::placeholder { color: #a3a3a3; font-size: 13px; }
   .nyvc-root .nyvc-field input:focus, .nyvc-root .nyvc-field select:focus { border-color: var(--nyvc-purple); box-shadow: 0 0 0 3px rgba(103,48,239,.12); }
   .nyvc-root .nyvc-field .is-invalid { border-color: #e0245e; }
+  .nyvc-root .nyvc-field input.nyvc-fixed { background: #f5f3fb; color: var(--nyvc-ink); cursor: default; pointer-events: none; }
   .nyvc-root .nyvc-select { position: relative; }
   .nyvc-root .nyvc-select::after { content: ""; position: absolute; right: 14px; top: 50%; width: 7px; height: 7px; border-right: 1.6px solid #555; border-bottom: 1.6px solid #555; transform: translateY(-70%) rotate(45deg); pointer-events: none; }
   .nyvc-root .nyvc-select select { padding-right: 36px; cursor: pointer; }
