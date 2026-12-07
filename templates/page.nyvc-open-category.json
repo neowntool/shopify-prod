@@ -639,7 +639,8 @@
         "step2_label": "Verify Phone Number",
         "dob_label": "Date of Birth",
         "details_button": "Verify Phone Number",
-        "otp_button": "Verify Phone Number",
+        "otp_button": "Pay ₹199 & Register",
+        "fee_note": "Registration fee ₹199 (incl. GST)",
         "sheet_tab": "open"
       }
     },
