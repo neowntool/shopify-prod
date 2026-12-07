@@ -51,7 +51,7 @@ var EMAIL = {
   whatsappHelpLink: 'https://wa.me/919324455972',
   appAndroid: 'https://play.google.com/store/apps/details?id=com.neown',
   appIos: 'https://apps.apple.com/in/app/neown/id6483860525',
-  guide: 'https://cdn.shopify.com/s/files/1/0687/8557/0066/files/neOwn_Young_Voices_Championship_-_Parent_Guide.pdf?v=1795780334',
+  guide: 'https://cdn.shopify.com/s/files/1/0687/8557/0066/files/neOwn_Young_Voices_Championship_-_Parent_Guide.pdf?v=1796636078',
   guideName: 'neOwn_Young_Voices_Championship_-_Parent_Guide.pdf',
   prompts: {
     A: 'https://cdn.shopify.com/s/files/1/0687/8557/0066/files/neOwn_Young_Voices_Championship_Category_A_Grades_3_4.pdf?v=1795774634',
