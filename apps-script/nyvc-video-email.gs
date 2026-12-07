@@ -11,9 +11,11 @@
  * ("Already emailed"). The result is written in the Video Submissions tab's Email Status /
  * Email Sent At (IST) / Email Error columns (added at the end on first run).
  *
- * Return date: "Book Return Date (DD/MM/YYYY)" in the "Video Deadlines" tab, per school (or the
- * "All schools" row). The column is added on first run; until it's filled the row waits.
+ * Return date: the school's "Book delivery Date" in the "Video Deadlines" tab (or the "All schools" row)
+ * + 30 days; if that falls on a Saturday or Sunday, the Monday after. Until it's filled the row waits.
  * The "may be featured" line is shown only when Promo Consent is Yes.
+ * Only uploads made after startVideoEmailSync is first run are emailed (saved as VIDEO_EMAILS_SINCE);
+ * earlier uploads are left alone. Clear that property to start counting again from the next run.
  *
  * Email Status: Sent · Waiting for dates · Already emailed (an earlier upload of this child was emailed) ·
  *   No email · Not found (Registration ID not in either registration tab) · Failed (see Email Error;
@@ -22,16 +24,16 @@
  *
  * Setup:
  *  1. Apps Script editor → Files → + → Script, name it "nyvc-video-email", paste this file, save.
- *  2. Fill "Book Return Date (DD/MM/YYYY)" in the Video Deadlines tab (run sendTestVideoEmail once to add the column).
- *  3. Run sendTestVideoEmail. It emails YOU the email for the first upload, marked [TEST].
- *  4. Optional: run skipPastVideoEmails to mark uploads made so far as Skip, so only new uploads are emailed.
- *  5. Script Properties → add VIDEO_EMAILS = on.
- *  6. Run startVideoEmailSync once. To pause: stopVideoEmailSync, or set VIDEO_EMAILS to off.
+ *  2. Run sendTestVideoEmail. It emails YOU the email for the latest upload whose school has a
+ *     Book delivery Date, marked [TEST].
+ *  3. Script Properties → add VIDEO_EMAILS = on.
+ *  4. Run startVideoEmailSync once. To pause: stopVideoEmailSync, or set VIDEO_EMAILS to off.
  * No new deployment is needed: the timer runs the saved code, not the web app version.
  */
 
 var VIDEO_EMAIL_COLUMNS = ['Email Status', 'Email Sent At (IST)', 'Email Error'];
-var RETURN_DATE_HEADING = 'Book Return Date (DD/MM/YYYY)';
+var DELIVERY_DATE_HEADING = 'Book delivery Date';
+var RETURN_AFTER_DAYS = 30;
 var VIDEO_EMAIL = {
   whatsapp: '+91 93244 55972',
   whatsappLink: 'https://wa.me/919324455972',
@@ -44,6 +46,9 @@ var VIDEO_EMAIL = {
 function startVideoEmailSync() {
   stopVideoEmailSync();
   ScriptApp.newTrigger('videoEmailSyncTick').timeBased().everyMinutes(10).create();
+  var p = PropertiesService.getScriptProperties();
+  if (!p.getProperty('VIDEO_EMAILS_SINCE')) p.setProperty('VIDEO_EMAILS_SINCE', Utilities.formatDate(new Date(), 'Asia/Kolkata', 'yyyy-MM-dd HH:mm:ss'));
+  console.log('Uploads after ' + p.getProperty('VIDEO_EMAILS_SINCE') + ' (IST) are emailed.');
   console.log('Video emails run every 10 minutes' + (videoEmailsOn_() ? '.' : ', but VIDEO_EMAILS is not "on" yet, so nothing is sent.'));
 }
 function stopVideoEmailSync() {
@@ -66,13 +71,15 @@ function videoEmailMap_(sheet) { return headerMap_(sheet, SUBMISSION_COLUMNS.con
 function sendTestVideoEmail() {
   var sheet = submissionsSheet_(), map = videoEmailMap_(sheet);
   var ctx = videoEmailContext_();
-  var r = regRows_(sheet, map).filter(function (x) { return x['Latest'] === 'Yes'; })[0];
-  if (!r) throw new Error('No uploads in the Video Submissions tab yet.');
   if (ctx.error) throw new Error(ctx.error);
-  var reg = ctx.regs[String(r['Registration ID'])];
-  if (!reg) throw new Error('Registration ID ' + r['Registration ID'] + ' is not in either registration tab.');
-  var mail = buildVideoEmail_(r, reg, ctx);
-  if (mail.missing) throw new Error('Fill ' + mail.missing + ' for "' + r['School'] + '" in the Video Deadlines tab first.');
+  var rows = regRows_(sheet, map).filter(function (x) { return x['Latest'] === 'Yes' && ctx.regs[String(x['Registration ID'])]; }).reverse();
+  if (!rows.length) throw new Error('No uploads with a matching registration in the Video Submissions tab yet.');
+  var r = null, mail = null;
+  for (var i = 0; i < rows.length && !r; i++) {
+    var m = buildVideoEmail_(rows[i], ctx.regs[String(rows[i]['Registration ID'])], ctx);
+    if (!m.missing) { r = rows[i]; mail = m; }
+  }
+  if (!r) throw new Error('No upload\'s school has a "' + DELIVERY_DATE_HEADING + '" in the Video Deadlines tab yet.');
   var me = Session.getEffectiveUser().getEmail();
   GmailApp.sendEmail(me, '[TEST] ' + mail.subject, mail.text, videoMailOptions_(mail, ctx));
   console.log('Test video email for row ' + r.__row + ' sent to ' + me + ' from ' + (ctx.from || me));
@@ -86,21 +93,13 @@ function sendAllVideoEmails() {
   try { console.log(JSON.stringify(syncVideoEmails_(Date.now()))); } finally { lock.releaseLock(); }
 }
 
-/** Run from the editor, once, before turning emails on: marks every upload so far as Skip,
- *  so only uploads from now on are emailed. Rows that already have a status are left alone. */
-function skipPastVideoEmails() {
-  var sheet = submissionsSheet_(), map = videoEmailMap_(sheet), n = 0;
-  regRows_(sheet, map).forEach(function (r) {
-    if (!String(r['Email Status'] || '')) { setOrderCells_(sheet, map, r.__row, { 'Email Status': 'Skip' }); n++; }
-  });
-  console.log(n + ' upload(s) marked Skip.');
-}
-
 /** Emails ready uploads until ~5 minutes after `started`. */
 function syncVideoEmails_(started) {
   var out = { sent: 0, waiting_for_dates: 0, already_emailed: 0, failed: 0, no_email: 0, not_found: 0 };
   var sheet = submissionsSheet_(), map = videoEmailMap_(sheet), ctx = null;
   var rows = regRows_(sheet, map);
+  var since = String(PropertiesService.getScriptProperties().getProperty('VIDEO_EMAILS_SINCE') || '');
+  if (!since) return out; // startVideoEmailSync not run yet
   var emailed = {}; // Registration IDs already emailed (or being emailed)
   rows.forEach(function (r) {
     var st = String(r['Email Status'] || '');
@@ -110,6 +109,7 @@ function syncVideoEmails_(started) {
     if (Date.now() - started > 5 * 60 * 1000) break;
     var r = rows[i], st = String(r['Email Status'] || ''), id = String(r['Registration ID'] || '');
     if (r['Latest'] !== 'Yes' || !id) continue;
+    if (uploadedAt_(r['Uploaded At (IST)']) < since) continue; // before go-live: left alone
     if (st && st !== 'Waiting for dates') continue;
     if (emailed[id]) { setVideoEmailCells_(sheet, map, r.__row, 'Already emailed', ''); out.already_emailed++; continue; }
     ctx = ctx || videoEmailContext_();
@@ -177,20 +177,38 @@ function videoMailOptions_(mail, ctx) {
   return o;
 }
 
-/** Video Deadlines tab → { school: 'yyyy-MM-dd' } for the book return date, adding the column if missing. */
+/** Video Deadlines tab → { school: 'yyyy-MM-dd' } return date: Book delivery Date + 30 days, moved to
+ *  Monday if it lands on a weekend. The column is found by heading, ignoring case and spaces. */
 function returnDates_() {
-  var sheet = SpreadsheetApp.getActiveSpreadsheet().getSheetByName(DEADLINES_SHEET) || (deadlines_(), SpreadsheetApp.getActiveSpreadsheet().getSheetByName(DEADLINES_SHEET));
-  var map = headerMap_(sheet, ['School', RETURN_DATE_HEADING]);
-  var tz = SpreadsheetApp.getActiveSpreadsheet().getSpreadsheetTimeZone();
+  var sheet = SpreadsheetApp.getActiveSpreadsheet().getSheetByName(DEADLINES_SHEET);
   var out = {};
-  var last = sheet.getLastRow();
-  if (last < 2) return out;
-  sheet.getRange(2, 1, last - 1, map.__width).getValues().forEach(function (v) {
-    var o = rowObj_(v, map), school = normName_(o['School']);
-    var iso = deadlineIso_(o[RETURN_DATE_HEADING], tz);
-    if (school && iso) out[school] = iso;
-  });
+  if (!sheet || sheet.getLastRow() < 2) return out;
+  var tz = SpreadsheetApp.getActiveSpreadsheet().getSpreadsheetTimeZone();
+  var vals = sheet.getDataRange().getValues();
+  var key = function (h) { return String(h).toLowerCase().replace(/\s+/g, ' ').trim(); };
+  var head = vals[0].map(key);
+  var sc = head.indexOf('school'), dc = head.indexOf(key(DELIVERY_DATE_HEADING));
+  if (sc === -1 || dc === -1) return out;
+  for (var i = 1; i < vals.length; i++) {
+    var school = normName_(vals[i][sc]), iso = deadlineIso_(vals[i][dc], tz);
+    if (school && iso) out[school] = returnDateFrom_(iso);
+  }
   return out;
+}
+
+/** 'yyyy-MM-dd' delivery date → return date: + RETURN_AFTER_DAYS, Saturday/Sunday moved to the Monday after. */
+function returnDateFrom_(iso) {
+  var p = iso.split('-'), d = new Date(Date.UTC(Number(p[0]), Number(p[1]) - 1, Number(p[2]) + RETURN_AFTER_DAYS));
+  var wd = d.getUTCDay();
+  if (wd === 6) d.setUTCDate(d.getUTCDate() + 2);
+  if (wd === 0) d.setUTCDate(d.getUTCDate() + 1);
+  return d.getUTCFullYear() + '-' + pad_(d.getUTCMonth() + 1) + '-' + pad_(d.getUTCDate());
+}
+
+/** "Uploaded At (IST)" cell → 'yyyy-MM-dd HH:mm:ss', so it compares with VIDEO_EMAILS_SINCE. */
+function uploadedAt_(v) {
+  if (v instanceof Date && !isNaN(v)) return Utilities.formatDate(v, 'Asia/Kolkata', 'yyyy-MM-dd HH:mm:ss');
+  return String(v || '').trim();
 }
 
 /** { subject, text, html } for an upload row, or { missing: 'what' } when the return date or category is unknown. */
@@ -199,7 +217,7 @@ function buildVideoEmail_(r, reg, ctx) {
   var ret = ctx.returns[normName_(school)] || ctx.returns['all schools'];
   var cat = categoryOf_(reg['Standard'] || r['Standard']);
   if (!cat) return { missing: 'a Standard between 3 and 8 (Category A/B/C)' };
-  if (!ret) return { missing: '"' + RETURN_DATE_HEADING + '"' };
+  if (!ret) return { missing: '"' + DELIVERY_DATE_HEADING + '"' };
 
   var child = String(r['Child Name'] || reg['Child Name'] || '').trim();
   var consent = String(r['Promo Consent'] || '') === 'Yes';
