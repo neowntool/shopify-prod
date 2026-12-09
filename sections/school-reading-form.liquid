@@ -15,6 +15,11 @@
     {% endif %}
   {% endfor %}
 {% endif %}
+{% assign srp_show_selector = false %}
+{% if section.settings.show_variant_selector and form_product.variants.size > 1 %}
+  {% assign srp_show_selector = true %}
+  {% assign srp_variant_labels = section.settings.variant_labels | newline_to_br | split: '<br />' %}
+{% endif %}
 {% assign school_name = section.settings.school_name | default: 'S. M. Shetty International School and Jr College' %}
 {% assign srp_kicker = section.settings.kicker | default: '2 books a month for 3 months' %}
 {% assign srp_preschool = false %}
@@ -49,8 +54,29 @@
       </div>
     {% endif %}
     <div class="srp-header">
-      <p class="srp-kicker">{{ srp_kicker }}</p>
- 
+      {% if srp_show_selector %}
+        {% if section.settings.variant_note != blank %}
+          <p class="srp-kicker" id="srp-variants-heading">{{ section.settings.variant_note | escape }}</p>
+        {% endif %}
+        <div class="srp-variants" role="radiogroup" {% if section.settings.variant_note != blank %}aria-labelledby="srp-variants-heading"{% else %}aria-label="{{ form_product.options.first | default: 'Choose a plan' | escape }}"{% endif %}>
+          {% for variant in form_product.variants %}
+            <label class="srp-variant{% unless variant.available %} is-unavailable{% endunless %}">
+              <input
+                type="radio"
+                name="srp-variant"
+                value="{{ variant.id }}"
+                {% if variant.id == form_variant.id %}checked{% endif %}
+              >
+              {% assign srp_label = srp_variant_labels[forloop.index0] | strip %}
+              <span class="srp-variant-title">{{ srp_label | default: variant.title | escape }}</span>
+              <span class="srp-variant-price">₹{{ variant.price | money_without_currency }}</span>
+            </label>
+          {% endfor %}
+        </div>
+      {% else %}
+        <p class="srp-kicker">{{ srp_kicker }}</p>
+      {% endif %}
+
       <h2 class="srp-title">{{ form_product.title }}</h2>
     </div>
 
@@ -110,21 +136,17 @@
         <div class="srp-price">
           <span>Total</span>
           <div class="srp-price-values">
-            {% if srp_on_sale %}
+            <span class="srp-compare-wrap"{% unless srp_on_sale %} hidden{% endunless %}>
               <span class="srp-visually-hidden">Original price</span>
-              <s class="srp-compare">₹{{ form_variant.compare_at_price | money_without_currency }}</s>
-            {% endif %}
-            <span class="srp-visually-hidden">{% if srp_on_sale %}Sale price{% else %}Price{% endif %}</span>
-            <strong>₹{{ form_variant.price | money_without_currency }}</strong>
-            {% if srp_on_sale %}
-              <span class="srp-save">Save {{ srp_save_percent }}%</span>
-            {% endif %}
+              <s class="srp-compare" data-srp-compare>{% if srp_on_sale %}₹{{ form_variant.compare_at_price | money_without_currency }}{% endif %}</s>
+            </span>
+            <span class="srp-visually-hidden" data-srp-price-label>{% if srp_on_sale %}Sale price{% else %}Price{% endif %}</span>
+            <strong data-srp-price aria-live="polite">₹{{ form_variant.price | money_without_currency }}</strong>
+            <span class="srp-save" data-srp-save{% unless srp_on_sale %} hidden{% endunless %}>{% if srp_on_sale %}Save {{ srp_save_percent }}%{% endif %}</span>
           </div>
         </div>
       {% endif %}
-      {% if srp_sold_out %}
-        <p class="srp-stock" role="status">Registrations for the programme are closed</p>
-      {% endif %}
+      <p class="srp-stock" role="status" data-srp-stock{% unless srp_sold_out %} hidden{% endunless %}>Registrations for the programme are closed</p>
       <button
         type="button"
         id="school-reading-continue"
@@ -181,9 +203,59 @@
     const continueBtn = document.getElementById('school-reading-continue');
     if (!continueBtn) return;
 
-    const variantId = {{ form_variant.id | json }};
-    const isSoldOut = {{ srp_sold_out | json }};
+    let variantId = {{ form_variant.id | json }};
+    let isSoldOut = {{ srp_sold_out | json }};
     const isPreschool = {{ srp_preschool | json }};
+
+    {%- if srp_show_selector %}
+    /* Plan selector: update the variant, price and sold-out state */
+    const srpVariants = {
+      {%- for variant in form_product.variants %}
+        {%- liquid
+          assign v_sold_out = false
+          if variant.available == false
+            assign v_sold_out = true
+          elsif variant.inventory_management != blank and variant.inventory_quantity <= 0
+            assign v_sold_out = true
+          endif
+          assign v_sale = false
+          if variant.compare_at_price > variant.price
+            assign v_sale = true
+            assign v_save = variant.compare_at_price | minus: variant.price | times: 100 | divided_by: variant.compare_at_price
+          endif
+        -%}
+        {{ variant.id | json }}: {
+          price: {{ variant.price | money_without_currency | prepend: '₹' | json }},
+          compare: {% if v_sale %}{{ variant.compare_at_price | money_without_currency | prepend: '₹' | json }}{% else %}null{% endif %},
+          save: {% if v_sale %}{{ v_save | json }}{% else %}null{% endif %},
+          soldOut: {{ v_sold_out | json }}
+        }{% unless forloop.last %},{% endunless %}
+      {%- endfor %}
+    };
+    const srpRoot = continueBtn.closest('.srp-card');
+    srpRoot.querySelectorAll('input[name="srp-variant"]').forEach(function (radio) {
+      radio.addEventListener('change', function () {
+        const v = srpVariants[this.value];
+        if (!v) return;
+        variantId = Number(this.value);
+        isSoldOut = v.soldOut;
+        const compareWrap = srpRoot.querySelector('.srp-compare-wrap');
+        const save = srpRoot.querySelector('[data-srp-save]');
+        srpRoot.querySelector('[data-srp-price]').textContent = v.price;
+        srpRoot.querySelector('[data-srp-price-label]').textContent = v.compare ? 'Sale price' : 'Price';
+        srpRoot.querySelector('[data-srp-compare]').textContent = v.compare || '';
+        compareWrap.hidden = !v.compare;
+        save.textContent = v.save !== null ? 'Save ' + v.save + '%' : '';
+        save.hidden = v.save === null;
+        srpRoot.querySelector('[data-srp-stock]').hidden = !v.soldOut;
+        continueBtn.disabled = v.soldOut;
+        continueBtn.classList.toggle('is-sold-out', v.soldOut);
+        if (v.soldOut) continueBtn.setAttribute('aria-disabled', 'true');
+        else continueBtn.removeAttribute('aria-disabled');
+        continueBtn.textContent = v.soldOut ? 'Sold out' : 'Continue';
+      });
+    });
+    {%- endif %}
 
     function getValue(id) {
       const el = document.getElementById(id);
@@ -403,6 +475,77 @@
   .srp-cobrand-x {
     font-weight: 400;
     color: #9aa0b4;
+  }
+
+  .srp-variants {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
+    margin: 0 0 18px;
+    text-align: center;
+  }
+
+  .srp-variant {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 4px;
+    min-height: 64px;
+    padding: 10px 8px;
+    border: 1.5px solid #e3dcff;
+    border-radius: 12px;
+    background: #fff;
+    cursor: pointer;
+    transition: border-color 0.15s ease, background-color 0.15s ease, box-shadow 0.15s ease;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  .srp-variant input {
+    position: absolute;
+    opacity: 0;
+    width: 1px;
+    height: 1px;
+    margin: 0;
+    pointer-events: none;
+  }
+
+  .srp-variant-title {
+    font-size: 12px;
+    font-weight: 700;
+    letter-spacing: 0.06em;
+    line-height: 1.3;
+    text-transform: uppercase;
+    text-wrap: balance;
+    color: #844dff;
+  }
+
+  .srp-variant-price {
+    font-size: 15px;
+    font-weight: 800;
+    color: #0e1b4d;
+  }
+
+  .srp-variant:has(input:checked) {
+    border-color: #844dff;
+    background: #f6f2ff;
+    box-shadow: 0 0 0 3px rgba(132, 77, 255, 0.12);
+  }
+
+  .srp-variant:has(input:focus-visible) {
+    outline: 2px solid #844dff;
+    outline-offset: 2px;
+  }
+
+  .srp-variant.is-unavailable .srp-variant-title,
+  .srp-variant.is-unavailable .srp-variant-price {
+    color: #9aa0b4;
+  }
+
+  .srp-price-values [hidden],
+  .srp-stock[hidden] {
+    display: none;
   }
 
   .srp-kicker {
@@ -786,6 +929,25 @@
       "id": "variant_title",
       "label": "Variant (optional)",
       "info": "Exact variant name to sell, e.g. 3 months. Leave empty to use the first available variant."
+    },
+    {
+      "type": "checkbox",
+      "id": "show_variant_selector",
+      "label": "Show plan selector",
+      "info": "Lets parents pick between the product's variants at the top of the form, in place of the kicker text. The variant above is selected by default.",
+      "default": false
+    },
+    {
+      "type": "textarea",
+      "id": "variant_labels",
+      "label": "Plan card names (optional)",
+      "info": "One per line, in the same order as the product's variants. Leave empty to show the variant names."
+    },
+    {
+      "type": "text",
+      "id": "variant_note",
+      "label": "Plan selector heading (optional)",
+      "info": "Shown above the plan cards, e.g. Choose your 3-month plan."
     },
     {
       "type": "text",

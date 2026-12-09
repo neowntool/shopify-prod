@@ -25,6 +25,10 @@
       "name": "School Reading Form",
       "settings": {
         "product": "neown-school-reading-programme",
+        "variant_title": "5 books for 3 months",
+        "show_variant_selector": true,
+        "variant_labels": "2 books per month\n5 books per month",
+        "variant_note": "Choose your 3-month plan",
         "about_heading": "About this programme",
         "included_heading": "",
         "included_content": "",
