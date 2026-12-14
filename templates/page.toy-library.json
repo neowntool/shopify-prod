@@ -19,10 +19,9 @@
       "blocks": {
         "slider_item_cf3XeF": {
           "type": "slider_item",
-          "disabled": true,
           "settings": {
-            "background": "shopify://shop_images/More_Play_web_banner_5_2.png",
-            "mb_background": "shopify://shop_images/More_Play_web_banner_5_2.png",
+            "background": "shopify://shop_images/Rent_premium_toys_web_2_2.png",
+            "mb_background": "shopify://shop_images/Rent_premium_toys_web_2_2.png",
             "schedule_start": "2026-10-15 19:21",
             "schedule_end": "",
             "content_in_container": false,
@@ -83,6 +82,7 @@
         },
         "slider_item_CYtATw": {
           "type": "slider_item",
+          "disabled": true,
           "settings": {
             "background": "shopify://shop_images/All_Year_Long_web_banner_1.png",
             "mb_background": "shopify://shop_images/All_Year_Long_web_banner_1.png",
@@ -120,38 +120,6 @@
             "mb_background": "shopify://shop_images/Worth_Repeating_web_banner_3_1.png",
             "schedule_start": "2026-10-16 00:00",
             "schedule_end": "2026-10-21 23:59",
-            "content_in_container": false,
-            "content_position": "center middle",
-            "text_alignment": "center",
-            "text_size": "medium",
-            "text_color": "black",
-            "subheading": "",
-            "title": "",
-            "description": "",
-            "image_link": "https://neown.in/pages/toys#m-featured-product-template--25164234653970__new_featured_product_TNkHwt",
-            "button_text": "",
-            "button_link": "",
-            "button_style": "m-button--primary",
-            "button_size": "",
-            "second_button_text": "",
-            "second_button_link": "",
-            "second_button_style": "m-button--primary",
-            "second_button_size": "",
-            "show_footer": false,
-            "footer_alignment": "end",
-            "footer_text": "",
-            "footer_button": "",
-            "footer_link": ""
-          }
-        },
-        "slider_item_GNc6xy": {
-          "type": "slider_item",
-          "disabled": true,
-          "settings": {
-            "background": "shopify://shop_images/More_Reading_web_banner_1_1.png",
-            "mb_background": "shopify://shop_images/More_Reading_web_banner_1_1.png",
-            "schedule_start": "2026-09-25 00:00",
-            "schedule_end": "2026-09-30 23:59",
             "content_in_container": false,
             "content_position": "center middle",
             "text_alignment": "center",
@@ -342,7 +310,6 @@
         "slider_item_XYX8PP",
         "slider_item_CYtATw",
         "slider_item_7AyBtP",
-        "slider_item_GNc6xy",
         "slider_item_pTqw4y",
         "slider_item_t9FBDR",
         "slider_item_Wr8bVJ",

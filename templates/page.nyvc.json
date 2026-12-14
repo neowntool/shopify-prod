@@ -55,7 +55,7 @@
           "settings": {
             "icon": "books",
             "title": "Read & Record",
-            "text": "Select <strong>2 books</strong> from the neOwn Young Voices Championship catalogue on the neOwn app. Use ANY one and record a video responding to the prompt for your category.&nbsp;",
+            "text": "Select <strong>2 books</strong> from the neOwn Young Voices Championship catalogue on the neOwn app. Use ANY one and &nbsp;record a video based on topics given in your age category.",
             "show_app_badges": false,
             "button_label": "",
             "button_action": "link",
@@ -339,12 +339,20 @@
         },
         "nyvc_dates_4": {
           "type": "school",
-          "disabled": true,
           "settings": {
-            "school": "[School name]",
-            "workshop": "[Date]",
-            "closes": "[Date]",
-            "deadline": "[Date]"
+            "school": "CP Goenka International School (Ulwe)",
+            "workshop": "7 Dec 2026",
+            "closes": "10 Dec 2026",
+            "deadline": "21 Dec 2026"
+          }
+        },
+        "school_ibLdx8": {
+          "type": "school",
+          "settings": {
+            "school": "Bombay Cambridge International School (Andheri West)",
+            "workshop": "8 Dec 2026",
+            "closes": "11 Dec 2026",
+            "deadline": "24 Dec 2026"
           }
         }
       },
@@ -354,7 +362,8 @@
         "nyvc_dates_3",
         "school_MgdkgQ",
         "school_dyCDqN",
-        "nyvc_dates_4"
+        "nyvc_dates_4",
+        "school_ibLdx8"
       ],
       "settings": {
         "heading": "Important dates",
@@ -366,45 +375,45 @@
         "note": "<strong>Registration </strong>closes three days after your school’s workshop. Please refer to the table above for your deadlines. <strong>Video Submission</strong> deadlines are based on date of book delivery to respective schools.&nbsp;"
       }
     },
-    "nyvc_prompts": {
+    "nyvc_prompts_Rbray9": {
       "type": "nyvc-prompts",
       "blocks": {
-        "nyvc_prompts_1": {
+        "category_GDpGdq": {
           "type": "category",
           "settings": {
             "color": "pink",
             "badge": "CATEGORY I",
             "title": "Standards 3–4:",
             "text": "Focus on vivid character descriptions, emotional moments, and expressive reading aloud.",
-            "view_label": "View Prompt",
+            "view_label": "View Topics",
             "view_url": "https://cdn.shopify.com/s/files/1/0687/8557/0066/files/neOwn_Young_Voices_Championship_Category_A_Grades_3_4.pdf?v=1795774634",
             "pdf_label": "Download PDF",
             "pdf_url": "https://cdn.shopify.com/s/files/1/0687/8557/0066/files/neOwn_Young_Voices_Championship_Category_A_Grades_3_4.pdf?v=1795774634",
             "pdf_file": ""
           }
         },
-        "nyvc_prompts_2": {
+        "category_GeDFmk": {
           "type": "category",
           "settings": {
             "color": "yellow",
             "badge": "CATEGORY II",
             "title": "Standards 5–6:",
             "text": "Explore personal perspectives, thematic connections, and how the narrative moved you.",
-            "view_label": "View Prompt",
+            "view_label": "View Topics",
             "view_url": "https://cdn.shopify.com/s/files/1/0687/8557/0066/files/neOwn_Young_Voices_ChampionshipCategory_B_Grades_5_6.pdf?v=1795774634",
             "pdf_label": "Download PDF",
             "pdf_url": "https://cdn.shopify.com/s/files/1/0687/8557/0066/files/neOwn_Young_Voices_ChampionshipCategory_B_Grades_5_6.pdf?v=1795774634",
             "pdf_file": ""
           }
         },
-        "nyvc_prompts_3": {
+        "category_hwALik": {
           "type": "category",
           "settings": {
             "color": "cyan",
             "badge": "CATEGORY III",
             "title": "Standards 7–8:",
             "text": "Critique overarching plot arcs, author viewpoints, and ethical or real-world reflections.",
-            "view_label": "View Prompt",
+            "view_label": "View Topics",
             "view_url": "https://cdn.shopify.com/s/files/1/0687/8557/0066/files/neOwn_Young_Voices_ChampionshipCategory_C_Grades_7_8.pdf?v=1795774634",
             "pdf_label": "Download PDF",
             "pdf_url": "https://cdn.shopify.com/s/files/1/0687/8557/0066/files/neOwn_Young_Voices_ChampionshipCategory_C_Grades_7_8.pdf?v=1795774634",
@@ -413,13 +422,13 @@
         }
       },
       "block_order": [
-        "nyvc_prompts_1",
-        "nyvc_prompts_2",
-        "nyvc_prompts_3"
+        "category_GDpGdq",
+        "category_GeDFmk",
+        "category_hwALik"
       ],
       "settings": {
-        "heading": "Video prompts",
-        "subheading": "Find the prompt for your standard group below. Your video must respond to the prompt for your category and be about one of the two books you selected from the neOwn Young Voices Championship catalogue on the neOwn app."
+        "heading": "Video Topics",
+        "subheading": "Find the topic for your standard group below. Your video must respond to the topic for your category and be about one of the two books you selected from the neOwn app"
       }
     },
     "nyvc_judging": {
@@ -660,14 +669,16 @@
         "script_url": "https://script.google.com/macros/s/AKfycbykkd-ZpmRocuepRgZaENvEW6HUvx90nEM4j5HTsstk1ZdyCBKcqfnJ2lLgP4YRrxs/exec",
         "thank_you_url": "https://neown.in/pages/nyvc-thank-you",
         "sheet_tab": "main",
-        "schools": "Rustomjee Cambridge International School (Thane)\nVeer Bhagat Singh International School (Malad)\nS M Shetty High School (CBSE)\nA M Naik School (Powai)\nSt. Pius X International School (Mulund)",
+        "schools": "Rustomjee Cambridge International School (Thane)\nVeer Bhagat Singh International School (Malad)\nS M Shetty High School (CBSE)\nA M Naik School (Powai)\nSt. Pius X International School (Mulund)\nCP Goenka International School (Ulwe)\nBombay Cambridge International School (Andheri West)",
+        "fixed_school": "",
         "standards": "Standard 3, Standard 4, Standard 5, Standard 6, Standard 7, Standard 8",
         "title": "Register for the neOwn Young Voices Championship",
         "step1_label": "Enter Details",
         "step2_label": "Verify Phone Number",
         "dob_label": "Date of Birth",
         "details_button": "Verify Phone Number",
-        "otp_button": "Verify Phone Number"
+        "otp_button": "Verify Phone Number",
+        "fee_note": ""
       }
     },
     "nyvc_upload": {
@@ -706,7 +717,7 @@
     "nyvc_cta",
     "nyvc_journey",
     "nyvc_dates",
-    "nyvc_prompts",
+    "nyvc_prompts_Rbray9",
     "nyvc_judging",
     "nyvc_guidelines",
     "nyvc_checklist",

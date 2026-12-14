@@ -25,12 +25,11 @@
       "blocks": {
         "slider_item_pTqw4y": {
           "type": "slider_item",
-          "disabled": true,
           "settings": {
-            "background": "shopify://shop_images/read_toys_web_banner_10_1.png",
-            "mb_background": "shopify://shop_images/read_toys_web_banner_10_1.png",
+            "background": "shopify://shop_images/Rent_premium_toys_web_2_2.png",
+            "mb_background": "shopify://shop_images/Rent_premium_toys_web_2_2.png",
             "schedule_start": "2026-11-01 00:00",
-            "schedule_end": "2026-11-12 23:59",
+            "schedule_end": "",
             "content_in_container": false,
             "content_position": "right middle",
             "text_alignment": "center",
@@ -121,6 +120,7 @@
         },
         "slider_item_8ggjCX": {
           "type": "slider_item",
+          "disabled": true,
           "settings": {
             "background": "shopify://shop_images/another_year_web_banner_2_1.png",
             "mb_background": "shopify://shop_images/All_Year_Long_web_banner_1.png",
@@ -152,6 +152,7 @@
         },
         "slider_item_znxFAx": {
           "type": "slider_item",
+          "disabled": true,
           "settings": {
             "background": "shopify://shop_images/extending_web_banner_1_1.png",
             "mb_background": "shopify://shop_images/extending_web_banner_1_1.png",

@@ -1,3 +1,12 @@
+/*
+ * ------------------------------------------------------------
+ * IMPORTANT: The contents of this file are auto-generated.
+ *
+ * This file may be updated by the Shopify admin theme editor
+ * or related systems. Please exercise caution as any changes
+ * made to this file may be overwritten.
+ * ------------------------------------------------------------
+ */
 {
   "sections": {
     "nyvc_hero": {
@@ -10,7 +19,7 @@
         "submit_label": "Submit Your Video",
         "submit_url": "",
         "who_title": "Who can participate?",
-        "who_text": "Students in Standards 3–8 from participating schools in Mumbai can register.",
+        "who_text": "Students in Standards 3–8 from  any school across India competing under the Open category",
         "hide_theme_whatsapp": false
       }
     },
@@ -22,7 +31,7 @@
           "settings": {
             "icon": "register",
             "title": "Register",
-            "text": "Register within 3 days from the date on which the workshop is conducted in your school.",
+            "text": "Last date to Register is 25 Dec 2026",
             "show_app_badges": false,
             "button_label": "Register Now",
             "button_action": "form",
@@ -31,6 +40,7 @@
         },
         "nyvc_steps_2": {
           "type": "step",
+          "disabled": true,
           "settings": {
             "icon": "books",
             "title": "Get a neOwn Subscription",
@@ -46,7 +56,7 @@
           "settings": {
             "icon": "books",
             "title": "Read & Record",
-            "text": "Select <strong>2 books</strong> from the neOwn Young Voices Championship catalogue on the neOwn app. Use ANY one and record a video responding to the prompt for your category.&nbsp;",
+            "text": "Select any 1<strong> book</strong> from the reading list shared over email and record a video responding to the prompt for your category.&nbsp;",
             "show_app_badges": false,
             "button_label": "",
             "button_action": "link",
@@ -58,7 +68,7 @@
           "settings": {
             "icon": "upload",
             "title": "Submit your video",
-            "text": "Click below to submit your video. &nbsp;Check the video guidelines before submitting.&nbsp;",
+            "text": "Click below to submit your video. Check the video guidelines before submitting.&nbsp;Last date for video submission is <strong>31st December 2026</strong>",
             "show_app_badges": false,
             "button_label": "Submit Your Video",
             "button_action": "upload",
@@ -244,8 +254,8 @@
             "icon": "finalists",
             "tag": "Stage 02",
             "title": "Selection of finalists",
-            "text": "2 kids per category from each school will move to the finals. Total 120 kids will be selected for the Grand Finale",
-            "date": "By 31 December 2026"
+            "text": "2 kids per category from the entire OPEN category will be selected for the finale. Total 120 kids will be selected for the Grand Finale. Selected finalists will be responsible for their own accommodation and travel to Mumbai.",
+            "date": "Mid January 2027"
           }
         },
         "nyvc_journey_3": {
@@ -255,7 +265,7 @@
             "tag": "Stage 03",
             "title": "FREE Online Training",
             "text": "Ivy Spires, official partners of the Harvard Debating Council, will conduct a FREE Online Training for the 120 Finalists. All attendees receive certificates.",
-            "date": "Dec 2026/Jan 2027"
+            "date": "January 2027"
           }
         },
         "nyvc_journey_4": {
@@ -329,6 +339,7 @@
         "nyvc_dates_3",
         "nyvc_dates_4"
       ],
+      "disabled": true,
       "settings": {
         "heading": "Important dates",
         "subheading": "Dates vary by school. Please check your school’s schedule before registering.",
@@ -392,7 +403,7 @@
       ],
       "settings": {
         "heading": "Video prompts",
-        "subheading": "Find the prompt for your standard group below. Your video must respond to the prompt for your category and be about one of the two books you selected from the neOwn Young Voices Championship catalogue on the neOwn app."
+        "subheading": "Find the prompt for your standard group below. Your video must respond to the prompt for your category and be about one book you selected from the neOwn Young Voices Championship reading list shared over email."
       }
     },
     "nyvc_judging": {
@@ -481,7 +492,7 @@
           "settings": {
             "icon": "book",
             "label": "Book:",
-            "text": "Choose one of the two books selected through the neOwn app."
+            "text": "Choose one book selected from the reading list provided over email."
           }
         },
         "nyvc_guidelines_6": {
@@ -572,21 +583,21 @@
           "type": "faq",
           "settings": {
             "question": "Can I choose any book?",
-            "answer": "<p>Choose two books from the <strong><em>neOwn Young Voices Championship</em></strong> catalogue on the neOwn app. Your video must be about one of those two books.</p>"
+            "answer": "<p>Choose one book from the <em><strong>neOwn Young Voices Championship</strong></em> reading list shared over email. Your video must be about a book from this list. List is shared along with the email for confirmation of registration.</p>"
           }
         },
         "nyvc_faq_2": {
           "type": "faq",
           "settings": {
             "question": "When do I need to submit my video?",
-            "answer": "<p>Check the deadline listed for your school in the Important Dates table.</p>"
+            "answer": "<p>Deadline for Video Submission is 31st December.</p>"
           }
         },
         "nyvc_faq_3": {
           "type": "faq",
           "settings": {
             "question": "Which prompt should I answer?",
-            "answer": "<p>Use the prompt listed for your standard group above.</p>"
+            "answer": "<p>Use the prompt listed for your standard wise category above.</p>"
           }
         },
         "nyvc_faq_4": {
@@ -632,6 +643,7 @@
       "settings": {
         "script_url": "https://script.google.com/macros/s/AKfycbykkd-ZpmRocuepRgZaENvEW6HUvx90nEM4j5HTsstk1ZdyCBKcqfnJ2lLgP4YRrxs/exec",
         "thank_you_url": "https://neown.in/pages/nyvc-thank-you",
+        "sheet_tab": "open",
         "schools": "Rustomjee Cambridge International School (Thane)",
         "fixed_school": "All schools",
         "standards": "Standard 3, Standard 4, Standard 5, Standard 6, Standard 7, Standard 8",
@@ -641,8 +653,7 @@
         "dob_label": "Date of Birth",
         "details_button": "Verify Phone Number",
         "otp_button": "Pay ₹199 & Register",
-        "fee_note": "Registration fee ₹199 (incl. GST)",
-        "sheet_tab": "open"
+        "fee_note": "Registration fee ₹199 (incl. GST)"
       }
     },
     "nyvc_upload": {
@@ -661,6 +672,8 @@
         "upload_heading": "Upload your video",
         "file_hint": "Vertical (9:16) video, up to 2 minutes",
         "upload_note": "Please submit only one entry. If you upload again, we'll use the latest video.",
+        "consent_text": "I allow neOwn to share my child's video, first name and school on neOwn's website, social media and promotional material for the neOwn Young Voices Championship.",
+        "consent_default": true,
         "upload_button": "Upload Video",
         "done_heading": "Video submitted!",
         "done_text": "Results will be posted on the website and emailed to the families of children who qualify for the Grand Finale."

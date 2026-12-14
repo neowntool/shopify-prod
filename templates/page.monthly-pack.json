@@ -28,7 +28,6 @@
       "blocks": {
         "slider_item_Q9g4Xf": {
           "type": "slider_item",
-          "disabled": true,
           "settings": {
             "background": "shopify://shop_images/WhatsApp_Image_2026-10-12_at_18.32.29_1.jpg",
             "mb_background": "shopify://shop_images/MobileHero.jpg",
@@ -92,6 +91,7 @@
         },
         "slider_item_UQCHha": {
           "type": "slider_item",
+          "disabled": true,
           "settings": {
             "background": "shopify://shop_images/monthly_plan_web.png",
             "mb_background": "shopify://shop_images/monhtly_plan_web_mob.png",
@@ -337,7 +337,6 @@
       "name": "Neown Reading SIP",
       "settings": {
         "backend_url": "https://prod-backend.neown.in",
-        "show_coupon": true,
         "success_url": "/pages/reading-sip-thank-you",
         "show_cards": true,
         "heading": "Choose Your Monthly Plan",
@@ -358,6 +357,9 @@
         "details_heading": "Almost there!",
         "details_sub": "Just a few details to get your subscription started.",
         "continue_label": "Continue to Payment",
+        "show_coupon": true,
+        "coupon_heading": "Have a coupon code?",
+        "coupon_sub": "Get a discount on your first month.",
         "trust_line": "Secure payment by Razorpay · UPI Autopay or card",
         "confirm_heading": "Confirming your payment…",
         "confirm_text": "This takes a few seconds. Please don't close or refresh this page.",

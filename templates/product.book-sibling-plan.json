@@ -57,6 +57,7 @@
         },
         "slider_item_qLGnAp": {
           "type": "slider_item",
+          "disabled": true,
           "settings": {
             "background": "shopify://shop_images/reading_a_resolution_web_banner_1.png",
             "mb_background": "shopify://shop_images/reading_a_resolution_web_banner_1.png",
@@ -88,12 +89,11 @@
         },
         "slider_item_XzhUex": {
           "type": "slider_item",
-          "disabled": true,
           "settings": {
             "background": "shopify://shop_images/borrow_more_web_banner_8_1.png",
             "mb_background": "shopify://shop_images/borrow_more_web_banner_8_1.png",
             "schedule_start": "2026-11-01 00:00",
-            "schedule_end": "2026-11-12 23:59",
+            "schedule_end": "",
             "content_in_container": false,
             "content_position": "center middle",
             "text_alignment": "center",
@@ -120,6 +120,7 @@
         },
         "slider_item_aCtpMe": {
           "type": "slider_item",
+          "disabled": true,
           "settings": {
             "background": "shopify://shop_images/books_web_banner_14_2_1.png",
             "mb_background": "shopify://shop_images/books_web_banner_14_2_1.png",
@@ -152,8 +153,8 @@
         "slider_item_ReNGYH": {
           "type": "slider_item",
           "settings": {
-            "background": "shopify://shop_images/another_year_web_banner_3_1_d4889e72-d5d3-447e-b88a-df3693ddfe78.png",
-            "mb_background": "shopify://shop_images/another_year_web_banner_3_1_d4889e72-d5d3-447e-b88a-df3693ddfe78.png",
+            "background": "shopify://shop_images/More_Reading_web_banner_2_3.png",
+            "mb_background": "shopify://shop_images/More_Reading_web_banner_2_2_1.png",
             "schedule_start": "",
             "schedule_end": "",
             "content_in_container": false,
@@ -182,7 +183,6 @@
         },
         "slider_item_7XeXfR": {
           "type": "slider_item",
-          "disabled": true,
           "settings": {
             "background": "shopify://shop_images/Book_lib_banner_1_1.png",
             "mb_background": "shopify://shop_images/Book_lib_banner_1_1.png",
@@ -214,7 +214,6 @@
         },
         "slider_item_L6wYMw": {
           "type": "slider_item",
-          "disabled": true,
           "settings": {
             "background": "shopify://shop_images/2.3.1.3-D.png",
             "mb_background": "shopify://shop_images/2.3.1.3.png",
@@ -246,7 +245,6 @@
         },
         "slider_item_r8e3rB": {
           "type": "slider_item",
-          "disabled": true,
           "settings": {
             "background": "shopify://shop_images/2.3.1.4-D.png",
             "mb_background": "shopify://shop_images/2.3.1.4.png",

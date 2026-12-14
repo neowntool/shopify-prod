@@ -19,10 +19,9 @@
       "blocks": {
         "slider_item_YLaaHp": {
           "type": "slider_item",
-          "disabled": true,
           "settings": {
-            "background": "shopify://shop_images/More_Play_web_banner_5_2.png",
-            "mb_background": "shopify://shop_images/More_Play_web_banner_5_2.png",
+            "background": "shopify://shop_images/Rent_premium_toys_web_2_2.png",
+            "mb_background": "shopify://shop_images/Rent_premium_toys_web_2_2.png",
             "schedule_start": "2026-10-15 19:00",
             "schedule_end": "",
             "content_in_container": false,
@@ -115,6 +114,7 @@
         },
         "slider_item_cpBLXK": {
           "type": "slider_item",
+          "disabled": true,
           "settings": {
             "background": "shopify://shop_images/black_friday_toy_web_banner_22_1.png",
             "mb_background": "shopify://shop_images/black_friday_toy_web_banner_22_1.png",
@@ -210,6 +210,7 @@
         },
         "slider_item_3b93Qg": {
           "type": "slider_item",
+          "disabled": true,
           "settings": {
             "background": "shopify://shop_images/Double_the_fun_combo_web_5_1.png",
             "mb_background": "shopify://shop_images/Double_the_fun_combo_web_5_1.png",
@@ -272,7 +273,6 @@
         },
         "slider_item_rX6RhJ": {
           "type": "slider_item",
-          "disabled": true,
           "settings": {
             "background": "shopify://shop_images/The_neOwn_app.png",
             "mb_background": "shopify://shop_images/The_neOwn_app.png",
